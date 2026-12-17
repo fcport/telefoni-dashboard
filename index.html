@@ -35,7 +35,8 @@ button:hover{border-color:var(--acc);color:var(--brand2)}
 :focus-visible{outline:3px solid rgb(124 92 214 / .45);outline-offset:2px}
 header.hero input,header.hero button{background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .22);color:#fff}
 header.hero button:hover{background:rgb(255 255 255 / .2);color:#fff;border-color:rgb(255 255 255 / .4)}
-header.hero input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.gsel{position:relative;display:inline-block}.gsel input{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;min-height:0}
+#gTesto{font-variant-numeric:tabular-nums;min-width:132px}#gTesto::after{content:' ▾';opacity:.7}
 .chi{display:flex;gap:10px;align-items:center;font-size:13px;color:rgb(255 255 255 / .8)}
 label.chk{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}
 label.chk input{min-height:0;width:18px;height:18px;accent-color:var(--brand2)}
@@ -63,7 +64,7 @@ label.chk input{min-height:0;width:18px;height:18px;accent-color:var(--brand2)}
 .legend i{display:inline-block;width:16px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px}
 /* bars */
 .bars{margin-top:16px;display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13.5px}
+.bar{display:grid;grid-template-columns:108px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13.5px}
 .bar .t{height:18px;background:var(--zero);border-radius:6px;position:relative;overflow:hidden}
 .bar .t i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--s4),var(--s5));border-radius:6px}
 .bar.sel{font-weight:700}
@@ -203,7 +204,7 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
         <p class="sub" id="agg">Telefoni aziendali, identificati per numero di telefono e non per persona.</p>
       </div>
       <div class="ctl">
-        <input type="date" id="giorno" aria-label="Giorno">
+        <button type="button" id="gPrima" aria-label="Giorno prima">‹</button><span class="gsel"><button type="button" id="gTesto" aria-label="Scegli il giorno">--/--/----</button><input type="date" id="giorno" tabindex="-1" aria-hidden="true"></span><button type="button" id="gDopo" aria-label="Giorno dopo">›</button>
         <button id="oggi" type="button">Oggi</button>
         <button id="ricarica" type="button">Aggiorna</button>
       </div>
@@ -348,7 +349,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const pad = n => String(n).padStart(2, '0');
 const locale = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const ore = m => m >= 60 ? Math.floor(m / 60) + ' h ' + pad(Math.round(m % 60)) + ' min' : Math.round(m) + ' min';
-const giornoIt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }); };
+const dataIt = s => { const [y, m, d] = String(s).split('-'); return d + '/' + m + '/' + y; };
+const dataOraIt = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const giornoIt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday: 'short' }) + ' ' + dataIt(s); };
+function mostraGiorno() { $('gTesto').textContent = dataIt($('giorno').value); }
+function spostaGiorno(n) { const [y, m, d] = $('giorno').value.split('-').map(Number); $('giorno').value = locale(new Date(y, m - 1, d + n)); mostraGiorno(); carica(); }
 const SOGLIE = [[1,'--s1','1–9'],[10,'--s2','10–19'],[20,'--s3','20–29'],[30,'--s4','30–39'],[40,'--s5','40–49'],[50,'--s6','50–60']];
 const colore = m => { let v = 'var(--zero)'; for (const [s, c] of SOGLIE) if (m >= s) v = 'var(' + c + ')'; return v; };
 
@@ -439,7 +444,7 @@ function disegna() {
   const vietate = A.filter(a => !a.manutenzione);
   const telViet = new Set(vietate.map(a => a.id)).size;
 
-  $('giorno').value = d.giorno;
+  $('giorno').value = d.giorno; mostraGiorno();
   $('titolo').textContent = !T.length ? 'Nessun telefono ha ancora inviato dati'
     : telViet ? (telViet === 1 ? '1 telefono ha aperto app diverse da Slack ' : telViet + ' telefoni hanno aperto app diverse da Slack ') + quando
     : 'Solo Slack su tutti i telefoni ' + quando;
@@ -485,7 +490,7 @@ function disegna() {
   $('righe').innerHTML = T.length ? T.map(t => {
     const on = adesso - t.ultimoContatto < 30 * 6e4;
     const c = t.controlli || {};
-    const uc = t.ultimoContatto ? new Date(t.ultimoContatto).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    const uc = t.ultimoContatto ? dataOraIt(t.ultimoContatto) : 'mai';
     return '<tr data-id="' + esc(t.id) + '"' + (scelto === t.id ? ' class="on"' : '') + '><td><b>' + esc(t.nome) + '</b><div class="small">ID …' + esc(t.id.slice(-6)) + '</div></td>' +
       '<td><span class="st ' + (on ? 'on">● Collegato' : 'off">○ Non collegato') + '</span></td>' +
       '<td>' + esc(uc) + '</td><td>' + esc(ore(t.slackOggi)) + '</td>' +
@@ -534,9 +539,12 @@ function scegli(id, toggle) {
 }
 
 /* ---------- eventi pagina ---------- */
-$('giorno').value = locale(new Date());
-$('giorno').addEventListener('change', carica);
-$('oggi').addEventListener('click', () => { $('giorno').value = locale(new Date()); carica(); });
+$('giorno').value = locale(new Date()); mostraGiorno();
+$('giorno').addEventListener('change', () => { mostraGiorno(); carica(); });
+$('gTesto').addEventListener('click', () => { try { $('giorno').showPicker(); } catch (e) { $('giorno').focus(); } });
+$('gPrima').addEventListener('click', () => spostaGiorno(-1));
+$('gDopo').addEventListener('click', () => spostaGiorno(1));
+$('oggi').addEventListener('click', () => { $('giorno').value = locale(new Date()); mostraGiorno(); carica(); });
 $('ricarica').addEventListener('click', carica);
 $('filtro').addEventListener('change', e => scegli(e.target.value, false));
 $('soloAll').addEventListener('change', () => eventi());
