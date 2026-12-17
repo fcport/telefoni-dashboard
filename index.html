@@ -149,7 +149,18 @@ summary{cursor:pointer;color:var(--red);font-weight:600;min-height:36px;display:
 #login input{width:100%;margin:0 0 12px}
 #login button{width:100%}
 #lIndietro{background:none;border:0;color:var(--brand2);text-decoration:underline;min-height:32px}
-#lEsito{min-height:1.5em;font-weight:600;color:var(--red);margin:8px 0 0}
+#lEsito{min-height:1.5em;font-weight:600;color:var(--red);margin:8px 0 0;display:flex;gap:8px;align-items:center}
+#lEsito.info{color:var(--brand2)}#lEsito.ok{color:var(--ok)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite;vertical-align:-3px;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+button .spin{margin-right:8px}
+#caric{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,var(--brand2),var(--brand) 70%);color:#fff;font-weight:600}
+#caric[hidden]{display:none}
+#caric .spin{width:38px;height:38px;border-width:3px}
+#caric .logo{height:56px}
+.wait{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--brand2);background:var(--acc-soft);padding:3px 9px;border-radius:99px;margin:2px 0}
+.wait .spin{width:11px;height:11px;border-width:2px}
+.dHead .wait{background:rgb(255 255 255 / .15);color:#fff;margin-top:8px}
 body.fuori #app{display:none}body:not(.fuori) #login{display:none}
 #app{padding-bottom:40px}
 @media(max-width:600px){header.hero{padding-bottom:76px}.logo{height:36px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -177,6 +188,7 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
     <p id="lEsito" role="status"></p>
   </form>
 </div>
+<div id="caric" hidden><img class="logo" alt=""><span class="spin" aria-hidden="true"></span><p id="caricTxt" role="status">Carico i dati…</p></div>
 <div id="app">
 <div class="demo" id="demo" hidden>Anteprima con dati di esempio: i telefoni e gli orari qui sotto sono inventati.</div>
 <header class="hero">
@@ -322,7 +334,11 @@ async function api(body) {
   if (!r.ok) throw new Error('Il server non risponde (' + r.status + ')');
   return r.json();
 }
+function stato(el, testo, tipo) { el.className = tipo || ''; el.innerHTML = (tipo === 'info' ? '<span class="spin" aria-hidden="true"></span>' : '') + '<span>' + esc(testo) + '</span>'; }
+function occupato(btn, testo) { const prima = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>' + esc(testo); return () => { btn.disabled = false; btn.innerHTML = prima; }; }
+function caricamento(on, testo) { const im = $('caric').querySelector('img'); if (!im.src) im.src = document.querySelector('#login .logo').src; $('caric').hidden = !on; if (testo) $('caricTxt').textContent = testo; }
 function fuori(msg) {
+  caricamento(false);
   sessione = ''; localStorage.removeItem('sessioneTelefoni');
   document.body.classList.add('fuori');
   $('lPasso1').hidden = false; $('lPasso2').hidden = true; $('lEsito').textContent = msg || '';
@@ -385,17 +401,22 @@ function esempio(giorno) {
 }
 
 /* ---------- caricamento ---------- */
-function carica() {
-  $('titolo').textContent = 'Caricamento dei dati…';
+let inCarico = false;
+function carica(silenzioso) {
+  if (inCarico) return; 
   if (LIVE) {
     if (!sessione) { fuori(); return; }
+    inCarico = true;
+    if (!dati) caricamento(true, 'Carico i dati dei telefoni…');
+    const fine = silenzioso ? () => {} : occupato($('ricarica'), 'Aggiorno…');
     api({ api: 'dati', giorno: $('giorno').value }).then(r => {
-      if (!r.ok) { if (r.error === 'sessione') fuori('Accesso scaduto o revocato: entra di nuovo.'); else $('titolo').textContent = 'Errore: ' + r.error; return; }
+      if (!r.ok) { if (r.error === 'sessione') fuori('Accesso scaduto o revocato: entra di nuovo.'); else { caricamento(false); document.body.classList.remove('fuori'); $('titolo').textContent = 'Errore: ' + r.error; } return; }
       utente = r.utente; dati = r.dati;
-      document.body.classList.remove('fuori');
+      document.body.classList.remove('fuori'); caricamento(false);
       $('chiSono').textContent = utente.nome;
-      disegna();
-    }).catch(e => { $('titolo').textContent = 'Errore: ' + e.message; });
+      disegna(); aggiornaGestione();
+    }).catch(e => { caricamento(false); if (!dati) fuori('Non riesco a raggiungere il server: ' + e.message); else $('titolo').textContent = 'Errore: ' + e.message; })
+      .finally(() => { inCarico = false; fine(); controllaAttese(); });
   } else {
     $('demo').hidden = false; document.body.classList.remove('fuori'); $('esci').hidden = true;
     dati = esempio($('giorno').value || locale(new Date()));
@@ -473,7 +494,7 @@ function disegna() {
       '<td' + (t.altre7g ? ' class="al">▲ ' : '>') + esc(t.altre7g || 0) + '</td>' +
       '<td' + (t.allarmi7g ? ' class="al">▲ ' : '>') + esc(t.allarmi7g) + '</td>' +
       '<td>' + statoTel(t.stato || {}) + '</td>' +
-      '<td>' + (c.sospeso ? '<span class="sosp">Sospeso</span><br>' : '') + '<span class="small">' + esc(elencoAttivi(c)) + '</span><br>' +
+      '<td>' + (c.sospeso ? '<span class="sosp">Sospeso</span><br>' : '') + attesa(c, true) + '<span class="small">' + esc(elencoAttivi(c)) + '</span><br>' +
       (!LIVE || (utente && utente.comandi) ? '<button type="button" class="gest" data-g="' + esc(t.id) + '">Gestisci</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="11" class="empty">Quando i telefoni inviano i primi registri compariranno qui.</td></tr>';
 
@@ -545,6 +566,31 @@ function elencoAttivi(c) {
   return (on.length ? on.join(', ') : 'Solo Slack') + (c.wifiSsid ? ' · Wi-Fi: ' + c.wifiSsid : '');
 }
 
+function attesa(c, aCapo) {
+  const w = t => '<span class="wait"><span class="spin" aria-hidden="true"></span>' + esc(t) + '</span>' + (aCapo ? '<br>' : '');
+  let h = '';
+  if (c.impostazioniInAttesa) h += w('Modifiche in attesa del telefono');
+  if (c.comando && /^in attesa/.test(c.statoComando || '')) h += w('Comando in attesa del telefono');
+  else if (c.comando && c.statoComando === 'consegnato') h += w('Comando ricevuto, in esecuzione');
+  return h;
+}
+function testoStato(c) {
+  return c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.';
+}
+function aggiornaGestione() {
+  if (!gest || !$('dlg').open) return;
+  const t = dati.telefoni.find(x => x.id === gest.id); if (!t) return;
+  gest = t; mostraStato(t.controlli || {});
+}
+function mostraStato(c) { $('dStato').innerHTML = esc(testoStato(c)) + (attesa(c) ? '<br>' + attesa(c) : ''); }
+// finché qualcosa è in attesa, ricontrolla ogni 20 secondi
+let timerAttesa = null;
+function controllaAttese() {
+  clearTimeout(timerAttesa);
+  if (!LIVE || !dati) return;
+  if (dati.telefoni.some(t => attesa(t.controlli || {}))) timerAttesa = setTimeout(() => carica(true), 20e3);
+}
+
 /* ---------- gestione telefono ---------- */
 const NOMI_CMD = { blocca_schermo: 'blocca lo schermo', fine_manutenzione: 'termina la manutenzione', cancella_tutto: 'cancella tutto' };
 let gest = null;
@@ -559,15 +605,15 @@ function apriGestione(id) {
   const s = gest.stato || {};
   $('dWifiOra').textContent = s.wifi ? 'Adesso è collegato a: ' + s.wifi + '.' : (s.rete ? 'Adesso usa: ' + s.rete + '.' : 'Rete attuale non ancora nota.');
   $('dConf').value = ''; $('dEsito').textContent = '';
-  $('dStato').textContent = c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.';
+  mostraStato(c);
   $('dlg').showModal();
 }
 function invia(cambi, msgOk) {
   const pin = $('dPin').value;
   if (!pin) { $('dEsito').textContent = 'Scrivi il PIN comandi.'; $('dPin').focus(); return; }
-  $('dEsito').textContent = 'Invio…';
+  $('dEsito').innerHTML = '<span class="spin" aria-hidden="true"></span> Invio al server…';
   const fatto = c => { gest.controlli = c; $('dEsito').textContent = msgOk; disegna();
-    $('dStato').textContent = c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.'; };
+    mostraStato(c); controllaAttese(); };
   if (LIVE) {
     api({ api: 'controlli', pin, id: gest.id, cambi }).then(r => {
       if (r.ok) fatto(r.controlli);
@@ -578,6 +624,7 @@ function invia(cambi, msgOk) {
     const c = Object.assign({}, gest.controlli, cambi);
     if (c.wifiPassword) c.wifiPasswordImpostata = true; if (!c.wifiSsid) c.wifiPasswordImpostata = false; delete c.wifiPassword;
     if (cambi.comando) { c.comando = cambi.comando; c.statoComando = 'in attesa'; }
+    else c.impostazioniInAttesa = true;
     fatto(c); $('dEsito').textContent = msgOk + ' (anteprima: nessun telefono reale)';
   }
 }
@@ -604,29 +651,35 @@ $('lForm').addEventListener('submit', e => {
   if (!$('lPasso2').hidden) { $('lEntra').click(); return; }
   const email = $('lEmail').value.trim();
   if (!email) return;
-  $('lEsito').textContent = 'Invio…'; $('lInvia').disabled = true;
+  stato($('lEsito'), 'Sto mandando il codice a ' + email + '…', 'info');
+  const fine = occupato($('lInvia'), 'Invio in corso…');
   api({ api: 'codice', email }).then(() => {
     emailInviata = email;
-    $('lPasso1').hidden = true; $('lPasso2').hidden = false; $('lEsito').textContent = '';
+    $('lPasso1').hidden = true; $('lPasso2').hidden = false; stato($('lEsito'), '');
     $('lInfo').textContent = 'Se ' + email + ' è autorizzata, le abbiamo mandato un codice. Controlla anche lo spam.';
     $('lCodice').value = ''; $('lCodice').focus();
-  }).catch(err => { $('lEsito').textContent = 'Errore: ' + err.message; }).finally(() => { $('lInvia').disabled = false; });
+  }).catch(err => { stato($('lEsito'), 'Errore: ' + err.message); }).finally(fine);
 });
 $('lEntra').addEventListener('click', () => {
   const codice = $('lCodice').value.trim();
-  if (!/^\d{6}$/.test(codice)) { $('lEsito').textContent = 'Scrivi le 6 cifre del codice.'; return; }
-  $('lEsito').textContent = 'Controllo…';
+  if (!/^\d{6}$/.test(codice)) { stato($('lEsito'), 'Scrivi le 6 cifre del codice.'); return; }
+  stato($('lEsito'), 'Controllo il codice…', 'info');
+  const fine = occupato($('lEntra'), 'Controllo…');
   api({ api: 'entra', email: emailInviata, codice }).then(r => {
-    if (!r.ok) { $('lEsito').textContent = r.error; return; }
+    fine();
+    if (!r.ok) { stato($('lEsito'), r.error); return; }
     sessione = r.sessione; localStorage.setItem('sessioneTelefoni', sessione);
-    $('lEsito').textContent = ''; carica();
-  }).catch(err => { $('lEsito').textContent = 'Errore: ' + err.message; });
+    stato($('lEsito'), 'Accesso riuscito.', 'ok');
+    dati = null; carica();
+    caricamento(true, 'Accesso riuscito. Carico i dati dei telefoni…');
+  }).catch(err => { fine(); stato($('lEsito'), 'Errore: ' + err.message); });
 });
-$('lIndietro').addEventListener('click', () => { $('lPasso1').hidden = false; $('lPasso2').hidden = true; $('lEsito').textContent = ''; });
+$('lIndietro').addEventListener('click', () => { $('lPasso1').hidden = false; $('lPasso2').hidden = true; stato($('lEsito'), ''); });
 $('esci').addEventListener('click', () => { api({ api: 'esci' }).catch(() => {}); fuori('Sei uscito.'); });
 
+if (LIVE && sessione) document.body.classList.remove('fuori');
 carica();
-setInterval(() => { if (!sessione && LIVE) return; if ($('giorno').value === locale(new Date())) carica(); }, 5 * 60e3);
+setInterval(() => { if (!sessione && LIVE) return; if ($('giorno').value === locale(new Date())) carica(true); }, 5 * 60e3);
 }
 </script>
 </body>
