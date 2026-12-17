@@ -4,109 +4,161 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Telefoni aziendali</title>
-<meta name="claude:search" content="Dashboard di controllo dei telefoni aziendali: mette in evidenza le app diverse da Slack aperte su ogni telefono, poi mostra se è collegato, quanto tempo è stato usato Slack, a che ore, gli sblocchi e gli allarmi. Mappa di calore oraria, barre degli ultimi 7 giorni, tabella dei telefoni con pannello per sospendere, bloccare o mandare messaggi ai telefoni, e registro eventi filtrabile. Stile tabellone svizzero bianco e nero con accento rosso.">
+<meta name="claude:search" content="Dashboard di controllo dei telefoni aziendali: mette in evidenza le app diverse da Slack aperte su ogni telefono, poi mostra se è collegato, quanto tempo è stato usato Slack, a che ore, gli sblocchi e gli allarmi. Mappa di calore oraria, barre degli ultimi 7 giorni, tabella dei telefoni con pannello per sospendere, bloccare o mandare messaggi ai telefoni, e registro eventi filtrabile. Stile Opera Labs: viola scuro, schede bianche, pannello laterale di gestione con interruttori.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9c9c9c);--line:light-dark(#ddd,#2c2c2c);--red:light-dark(#e4002b,#ff4d6a);--ok:light-dark(#00801a,#0aac23);--zero:light-dark(#f1f1f1,#1d1d1d);--panel:light-dark(#f6f6f6,#161616);
---s1:light-dark(#cce3fd,#0e3d7e);--s2:light-dark(#9dc8f7,#1757ac);--s3:light-dark(#6aabf1,#2370cd);--s4:light-dark(#338ced,#338ced);--s5:light-dark(#2370cd,#6aabf1);--s6:light-dark(#0f4a96,#9dc8f7)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--brand:#2b1854;--brand2:#47288a;--acc:#7c5cd6;--acc-soft:#efeafb;--bg:#f4f2f9;--card:#fff;--ink:#1d1631;--mute:#6c6582;--line:#e7e2f1;--red:#d23a52;--red-soft:#fdecef;--ok:#1b9a64;--ok-soft:#e5f6ee;--zero:#f0edf6;--panel:#f8f6fc;
+--s1:#e4dcf8;--s2:#c9b9f1;--s3:#a68ee6;--s4:#8463d6;--s5:#6141b8;--s6:#3f2585;--r:14px;--sh:0 1px 2px rgb(43 24 84 / .06),0 6px 24px rgb(43 24 84 / .07)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
-.wrap{max-width:1240px;margin:auto}
-header.band{border-top:10px solid var(--ink)}
-.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:6px max(4vw,16px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:auto}
+.band{padding:0 max(3vw,16px);margin-top:20px}
+.band>.wrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(18px,2.4vw,28px)}
+.demo{background:#ffe9a8;color:#5a4300;font-size:13px;padding:6px max(3vw,16px);text-align:center}
+/* header */
+header.hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%);color:#fff;padding:22px max(3vw,16px) 84px}
+.bar1{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.logo{height:56px;width:auto;display:block}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(30px,5vw,50px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 8px;max-width:22ch}
-h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 4px}
-.sub,.note{color:var(--mute);font-size:14px;margin:0}
+header.hero .top{margin-top:26px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0 0 2px}
+.sub,.note{color:var(--mute);font-size:13.5px;margin:0}
+header.hero .sub{color:rgb(255 255 255 / .72)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input,select,button{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
-button{cursor:pointer;font-weight:700}
-button:hover{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
-label.chk input{min-height:0;width:20px;height:20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:3px solid var(--ink);margin-top:24px}
-.kpi{padding:14px 16px 6px 0;border-bottom:1px solid var(--line)}
-.kpi b{display:block;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-stretch:112%}
-.kpi span{color:var(--mute);font-size:14px}
+input,select,button,textarea{font:inherit;font-size:15px;min-height:40px;padding:7px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:3px solid rgb(124 92 214 / .18);outline-offset:0}
+button{cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--acc);color:var(--brand2)}
+:focus-visible{outline:3px solid rgb(124 92 214 / .45);outline-offset:2px}
+header.hero input,header.hero button{background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .22);color:#fff}
+header.hero button:hover{background:rgb(255 255 255 / .2);color:#fff;border-color:rgb(255 255 255 / .4)}
+header.hero input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.chi{display:flex;gap:10px;align-items:center;font-size:13px;color:rgb(255 255 255 / .8)}
+label.chk{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}
+label.chk input{min-height:0;width:18px;height:18px;accent-color:var(--brand2)}
+/* kpi */
+.kw{padding:0 max(3vw,16px);margin-top:-62px;position:relative}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+#tab td:nth-child(3),#tab td:nth-child(4),#tab td:nth-child(5){white-space:nowrap}
+#tab td:nth-child(10){min-width:190px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--brand)}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.alarm{box-shadow:var(--sh),inset 0 3px var(--red)}
 .kpi.alarm b{color:var(--red)}
-section{border-top:3px solid var(--ink)}
-.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px}
+.g2{padding:0 max(3vw,16px);margin-top:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.grid2>div{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(18px,2.4vw,28px)}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto}
 /* heatmap */
-.hm{display:grid;grid-template-columns:96px repeat(24,minmax(14px,1fr));gap:2px;min-width:520px;margin-top:16px;font-size:13px}
+.hm{display:grid;grid-template-columns:96px repeat(24,minmax(14px,1fr));gap:3px;min-width:520px;margin-top:16px;font-size:12px}
 .hm .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;align-self:center;font-weight:600}
-.hm .c{height:26px;background:var(--zero);border-radius:2px}
-.hm .h{color:var(--mute);text-align:center;font-size:12px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--mute);font-size:13px;margin-top:10px}
-.legend i{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.hm .c{height:24px;background:var(--zero);border-radius:4px}
+.hm .h{color:var(--mute);text-align:center;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--mute);font-size:12px;margin-top:12px}
+.legend i{display:inline-block;width:16px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px}
 /* bars */
-.bars{margin-top:16px;display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
-.bar .t{height:22px;background:var(--zero);border-radius:0 4px 4px 0;position:relative}
-.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--s4);border-radius:0 4px 4px 0}
-.bar.sel{font-weight:800}
-.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bars{margin-top:16px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:18px;background:var(--zero);border-radius:6px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--s4),var(--s5));border-radius:6px}
+.bar.sel{font-weight:700}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 /* table */
-table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
-td{border-bottom:1px solid var(--line);padding:9px 8px 9px 0;vertical-align:top;font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;background:var(--panel);padding:10px 10px;border-bottom:1px solid var(--line)}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer;transition:background .12s}
 tbody tr:hover{background:var(--panel)}
-tbody tr.on{background:var(--panel);box-shadow:inset 4px 0 var(--ink)}
-.st{font-weight:700;white-space:nowrap}
-.st.on{color:var(--ok)}.st.off{color:var(--red)}
-.al{color:var(--red);font-weight:800}
-.small{font-size:13px;color:var(--mute)}
+tbody tr.on{background:var(--acc-soft);box-shadow:inset 3px 0 var(--acc)}
+.st{font-weight:600;white-space:nowrap;font-size:12.5px;padding:3px 10px;border-radius:99px;display:inline-block}
+.st.on{color:var(--ok);background:var(--ok-soft)}.st.off{color:var(--red);background:var(--red-soft)}
+.al{color:var(--red);font-weight:700}
+.small{font-size:12.5px;color:var(--mute)}
 /* eventi */
-.ev{list-style:none;margin:16px 0 0;padding:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
-.ev li{display:grid;grid-template-columns:72px 80px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.ev li.a{color:var(--red);font-weight:700}
+.ev{list-style:none;margin:16px 0 0;padding:0}
+.pag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13.5px;color:var(--mute)}
+.pag .ctl{gap:6px}.pag button{min-height:34px;padding:4px 12px;font-size:13.5px}.pag button[disabled]{opacity:.4;cursor:default;border-color:var(--line);color:var(--mute)}
+.pag select{min-height:34px;padding:4px 8px;font-size:13.5px}
+.ev li{display:grid;grid-template-columns:72px 90px minmax(0,1fr);gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13.5px;border-radius:8px}
+.ev li.a{color:var(--red);font-weight:600;background:var(--red-soft);border-bottom-color:transparent;margin:2px 0}
 .ev .tm{font-variant-numeric:tabular-nums;color:var(--mute)}
 .ev li.a .tm{color:var(--red)}
 .empty{color:var(--mute);padding:20px 0}
-.okbig{display:flex;gap:16px;align-items:center;padding:20px 0 4px;font-size:clamp(20px,3vw,28px);font-weight:800;font-stretch:112%;color:var(--ok)}
-.okbig b{font-size:1.6em;line-height:1}
+.okbig{display:flex;gap:14px;align-items:center;margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--ok-soft);font-size:16px;font-weight:600;color:var(--ok)}
+.okbig b{font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}
 .alt{width:100%}
-.alt td{font-size:16px}
 .alt tr.m td{color:var(--mute)}
-@media(min-width:601px){.alt tr.v td:first-child{box-shadow:inset 4px 0 var(--red);padding-left:12px}}
-.tag{font-size:13px;font-weight:700;white-space:nowrap}
-dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:24px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
-dialog::backdrop{background:rgb(0 0 0 / .45)}
-dialog h3{font-size:17px;margin:20px 0 4px}
-dialog textarea,dialog input:not([type=checkbox]){width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
-dialog .chk{align-items:flex-start;margin:8px 0}
-dialog .chk input{margin-top:4px;flex:none}
-.lbl{display:block;font-weight:700;margin:14px 0 4px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button.pri{background:var(--ink);color:var(--bg)}
-button.dang{border-color:var(--red);color:var(--red);margin-top:8px}
-button.dang:hover{background:var(--red);color:#fff}
-details{margin-top:14px}
-summary{cursor:pointer;color:var(--red);font-weight:700;min-height:32px}
-#dEsito{font-weight:700;min-height:1.5em}
-.gest{min-height:36px;padding:4px 12px;font-size:15px}
-.sosp{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:1px 6px;margin:2px 0}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:3px;display:none;z-index:9;max-width:240px}
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;border-top:10px solid var(--ink)}
-#login .box{width:min(440px,100%)}
-#login input{width:100%;margin:6px 0 12px}
+@media(min-width:601px){.alt tr.v td:first-child{box-shadow:inset 3px 0 var(--red);padding-left:12px}}
+.tag{font-size:12px;font-weight:600;white-space:nowrap;padding:2px 8px;border-radius:99px;background:var(--zero)}
+.tag.al{background:var(--red-soft)}
+.gest{min-height:34px;padding:4px 14px;font-size:13.5px;margin-top:6px;background:var(--brand);color:#fff;border-color:var(--brand)}
+.gest:hover{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.sosp{display:inline-block;background:var(--red);color:#fff;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;margin:2px 0}
+#tip{position:fixed;pointer-events:none;background:var(--brand);color:#fff;font-size:12.5px;padding:6px 10px;border-radius:8px;display:none;z-index:9;max-width:240px}
+/* dialog (pannello laterale) */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(520px,100vw);background:var(--bg);color:var(--ink);box-shadow:-10px 0 40px rgb(20 10 50 / .25)}
+dialog[open]{animation:entra .22s ease-out}
+@keyframes entra{from{transform:translateX(40px);opacity:0}}
+dialog::backdrop{background:rgb(25 12 55 / .45);backdrop-filter:blur(2px)}
+#dForm{display:flex;flex-direction:column;height:100%}
+.dHead{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:20px 22px 18px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dHead h2{font-size:21px;margin:0}
+.dHead .note{color:rgb(255 255 255 / .75);margin-top:2px}
+.dHead button{background:rgb(255 255 255 / .12);border-color:rgb(255 255 255 / .25);color:#fff;min-height:36px;width:36px;padding:0;font-size:18px;line-height:1;flex:none}
+.dHead button:hover{background:rgb(255 255 255 / .22);color:#fff}
+.dBody{flex:1;overflow:auto;padding:16px 16px 8px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 2px rgb(43 24 84 / .06);padding:6px 16px 14px;margin-bottom:12px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:12px 0 2px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tg:last-of-type{border-bottom:0}
+.tg b{font-weight:600;font-size:14.5px}
+.tg .small{display:block}
+.tg input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;min-height:0;padding:0;border-radius:99px;background:#d6d0e3;border:0;position:relative;cursor:pointer;transition:background .18s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .25);transition:transform .18s}
+.tg input:checked{background:var(--acc)}
+.tg input:checked::after{transform:translateX(18px)}
+.tg.danger input:checked{background:var(--red)}
+.lbl{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+dialog textarea,dialog input:not([type=checkbox]){width:100%}
+textarea{resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row button{flex:1 1 auto}
+button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.pri:hover{background:var(--brand2);border-color:var(--brand2);color:#fff}
+button.dang{background:var(--red);border-color:var(--red);color:#fff;margin-top:10px;width:100%}
+button.dang:hover{background:#b52740;color:#fff;border-color:#b52740}
+details{margin-top:12px;border:1px solid #f3c6ce;background:var(--red-soft);border-radius:10px;padding:4px 14px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;color:var(--red);font-weight:600;min-height:36px;display:flex;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--acc-soft);color:var(--brand2);font-weight:600;margin:10px 0 2px}
+.dFoot{background:var(--card);border-top:1px solid var(--line);padding:12px 16px 16px;box-shadow:0 -4px 16px rgb(43 24 84 / .05)}
+.dFoot .grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.dFoot .lbl{margin-top:0}
+#dEsito{font-weight:600;min-height:1.4em;margin:8px 0 0;font-size:13.5px;color:var(--brand2)}
+/* login */
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:radial-gradient(ellipse at top,var(--brand2),var(--brand) 70%)}
+#login .logo{height:64px}
+#login .box{width:min(420px,100%);background:var(--card);border-radius:18px;box-shadow:0 20px 60px rgb(10 0 40 / .35);padding:28px}
+#login h1{font-size:24px}
+#login input{width:100%;margin:0 0 12px}
 #login button{width:100%}
-#lEsito{min-height:1.5em;font-weight:700;color:var(--red)}
-.chi{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+#lIndietro{background:none;border:0;color:var(--brand2);text-decoration:underline;min-height:32px}
+#lEsito{min-height:1.5em;font-weight:600;color:var(--red);margin:8px 0 0}
 body.fuori #app{display:none}body:not(.fuori) #login{display:none}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#app{padding-bottom:40px}
+@media(max-width:600px){header.hero{padding-bottom:76px}.logo{height:36px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="fuori">
 <div id="login">
+  <img class="logo" src="data:image/png;base64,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" alt="Opera Labs">
   <form class="box" id="lForm">
     <h1>Telefoni aziendali</h1>
     <p class="sub">Entra con la tua email. Possono entrare solo le persone autorizzate.</p>
@@ -127,8 +179,12 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
 </div>
 <div id="app">
 <div class="demo" id="demo" hidden>Anteprima con dati di esempio: i telefoni e gli orari qui sotto sono inventati.</div>
-<header class="band">
+<header class="hero">
   <div class="wrap">
+    <div class="bar1">
+      <img class="logo" src="data:image/png;base64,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" alt="Opera Labs">
+      <span class="chi"><span id="chiSono"></span> <button id="esci" type="button">Esci</button></span>
+    </div>
     <div class="top">
       <div>
         <h1 id="titolo">Caricamento dei dati…</h1>
@@ -138,12 +194,11 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
         <input type="date" id="giorno" aria-label="Giorno">
         <button id="oggi" type="button">Oggi</button>
         <button id="ricarica" type="button">Aggiorna</button>
-        <span class="chi"><span id="chiSono"></span> <button id="esci" type="button">Esci</button></span>
       </div>
     </div>
-    <div class="kpis" id="kpis"></div>
   </div>
 </header>
+<div class="kw"><div class="wrap kpis" id="kpis"></div></div>
 
 <section class="band" id="altre">
   <div class="wrap">
@@ -153,7 +208,7 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
   </div>
 </section>
 
-<section class="band">
+<section class="g2">
   <div class="wrap grid2">
     <div>
       <h2>Quando è stato usato Slack</h2>
@@ -195,48 +250,64 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
       </div>
     </div>
     <ul class="ev" id="ev"></ul>
+    <div class="pag" id="pag"></div>
   </div>
 </section>
 <div id="tip" role="tooltip"></div>
 
 <dialog id="dlg" aria-labelledby="dTit">
   <form method="dialog" id="dForm">
-    <h2 id="dTit">Gestisci telefono</h2>
-    <p class="note" id="dStato"></p>
-    <label class="chk"><input type="checkbox" id="dSosp"> <span><b>Sospendi il telefono</b><br><span class="small">Anche Slack si chiude: resta solo la schermata aziendale.</span></span></label>
-    <h3>Cosa può usare il telefono</h3>
-    <label class="chk"><input type="checkbox" id="dGalleria"> <span><b>Galleria e fotocamera</b><br><span class="small">Per allegare foto in Slack, solo quando Slack le apre.</span></span></label>
-    <label class="chk"><input type="checkbox" id="dFile"> <span><b>File</b><br><span class="small">Scelta di documenti dal telefono per allegarli in Slack.</span></span></label>
-    <label class="chk"><input type="checkbox" id="dDrive"> <span><b>Google Drive</b><br><span class="small">Allegare file da Drive.</span></span></label>
-    <label class="chk"><input type="checkbox" id="dDettatura"> <span><b>Dettatura vocale</b><br><span class="small">Il microfono sulla tastiera per scrivere a voce.</span></span></label>
-    <label class="chk"><input type="checkbox" id="dSim"> <span><b>SIM e dati mobili</b><br><span class="small">Spento: il telefono usa solo il Wi-Fi.</span></span></label>
-    <h3>Wi-Fi</h3>
-    <p class="note" id="dWifiOra"></p>
-    <label for="dSsid" class="lbl">Rete Wi-Fi imposta (vuoto = libero)</label>
-    <input id="dSsid" autocomplete="off" maxlength="64" placeholder="Nome della rete">
-    <label for="dWpwd" class="lbl">Password della rete Wi-Fi</label>
-    <input id="dWpwd" type="password" autocomplete="new-password" maxlength="63">
-    <p class="small" id="dWpwdNota"></p>
-    <p class="small">Luminosità e rotazione dello schermo restano libere sul telefono.</p>
-    <label for="dMsg" class="lbl">Messaggio mostrato sul telefono</label>
-    <textarea id="dMsg" rows="2" maxlength="300" placeholder="Es. Riporta il telefono in ufficio entro venerdì"></textarea>
-    <div class="row"><button type="button" id="dSalva" class="pri">Salva impostazioni</button></div>
-    <h3>Comandi immediati</h3>
-    <div class="row">
-      <button type="button" data-cmd="blocca_schermo">Blocca lo schermo</button>
-      <button type="button" data-cmd="fine_manutenzione">Termina la manutenzione</button>
+    <div class="dHead">
+      <div><h2 id="dTit">Gestisci telefono</h2><p class="note" id="dStato"></p></div>
+      <button value="chiudi" aria-label="Chiudi">✕</button>
     </div>
-    <details>
-      <summary>Telefono perso o rubato: cancella tutto</summary>
-      <p class="small">Riporta il telefono alle impostazioni di fabbrica e cancella tutti i dati. Non si può annullare. Per confermare scrivi il nome del telefono.</p>
-      <input id="dConf" aria-label="Nome del telefono per conferma" autocomplete="off">
-      <button type="button" data-cmd="cancella_tutto" class="dang">Cancella tutto</button>
-    </details>
-    <label for="dPin" class="lbl">PIN comandi</label>
-    <input id="dPin" type="password" autocomplete="off" inputmode="text">
-    <p class="note">Il telefono riceve le modifiche al prossimo collegamento: entro 15 minuti, oppure subito se qualcuno tocca il tasto Home.</p>
-    <p id="dEsito" role="status"></p>
-    <div class="row"><button value="chiudi">Chiudi</button></div>
+    <div class="dBody">
+    <div class="card">
+      <h3>Stato</h3>
+      <label class="tg danger"><span><b>Sospendi il telefono</b><span class="small">Anche Slack si chiude: resta solo la schermata aziendale.</span></span><input type="checkbox" id="dSosp"></label>
+      <label for="dMsg" class="lbl">Messaggio mostrato sul telefono</label>
+      <textarea id="dMsg" rows="2" maxlength="300" placeholder="Es. Riporta il telefono in ufficio entro venerdì"></textarea>
+    </div>
+    <div class="card">
+      <h3>Cosa può usare</h3>
+      <label class="tg"><span><b>Galleria e fotocamera</b><span class="small">Per allegare foto in Slack, solo quando Slack le apre.</span></span><input type="checkbox" id="dGalleria"></label>
+      <label class="tg"><span><b>File</b><span class="small">Scelta di documenti dal telefono per allegarli in Slack.</span></span><input type="checkbox" id="dFile"></label>
+      <label class="tg"><span><b>Google Drive</b><span class="small">Allegare file da Drive.</span></span><input type="checkbox" id="dDrive"></label>
+      <label class="tg"><span><b>Dettatura vocale</b><span class="small">Il microfono sulla tastiera per scrivere a voce.</span></span><input type="checkbox" id="dDettatura"></label>
+      <label class="tg"><span><b>SIM e dati mobili</b><span class="small">Spento: il telefono usa solo il Wi-Fi.</span></span><input type="checkbox" id="dSim"></label>
+      <p class="small">Luminosità e rotazione dello schermo restano libere sul telefono.</p>
+    </div>
+    <div class="card">
+      <h3>Wi-Fi</h3>
+      <span class="pill" id="dWifiOra"></span>
+      <label for="dSsid" class="lbl">Rete Wi-Fi imposta <span class="small">(vuoto = libera)</span></label>
+      <input id="dSsid" autocomplete="off" maxlength="64" placeholder="Nome della rete">
+      <label for="dWpwd" class="lbl">Password della rete</label>
+      <input id="dWpwd" type="password" autocomplete="new-password" maxlength="63">
+      <p class="small" id="dWpwdNota"></p>
+    </div>
+    <div class="card">
+      <h3>Comandi immediati</h3>
+      <div class="row">
+        <button type="button" data-cmd="blocca_schermo">Blocca lo schermo</button>
+        <button type="button" data-cmd="fine_manutenzione">Termina la manutenzione</button>
+      </div>
+      <details>
+        <summary>Telefono perso o rubato: cancella tutto</summary>
+        <p class="small">Riporta il telefono alle impostazioni di fabbrica e cancella tutti i dati. Non si può annullare. Per confermare scrivi il nome del telefono.</p>
+        <input id="dConf" aria-label="Nome del telefono per conferma" autocomplete="off">
+        <button type="button" data-cmd="cancella_tutto" class="dang">Cancella tutto</button>
+      </details>
+    </div>
+    <p class="small" style="margin:4px 4px 8px">Il telefono riceve le modifiche al prossimo collegamento: entro 15 minuti, oppure subito se qualcuno tocca il tasto Home.</p>
+    </div>
+    <div class="dFoot">
+      <div class="grid">
+        <div><label for="dPin" class="lbl">PIN comandi</label><input id="dPin" type="password" autocomplete="off" inputmode="text"></div>
+        <button type="button" id="dSalva" class="pri">Salva impostazioni</button>
+      </div>
+      <p id="dEsito" role="status"></p>
+    </div>
   </form>
 </dialog>
 </div>
@@ -413,10 +484,22 @@ function disegna() {
   eventi(nomeDi);
 }
 
-function eventi(nomeDi) {
+let pagina = 0, perPagina = 25;
+function eventi(nomeDi, resta) {
   nomeDi = nomeDi || Object.fromEntries(dati.telefoni.map(t => [t.id, t.nome]));
   const solo = $('soloAll').checked;
-  const lista = dati.eventi.filter(e => (!scelto || e.id === scelto) && (!solo || e.allarme));
+  const tutti = dati.eventi.filter(e => (!scelto || e.id === scelto) && (!solo || e.allarme));
+  const pagine = Math.max(1, Math.ceil(tutti.length / perPagina));
+  if (!resta) pagina = 0;
+  pagina = Math.min(Math.max(pagina, 0), pagine - 1);
+  const lista = tutti.slice(pagina * perPagina, (pagina + 1) * perPagina);
+  $('pag').innerHTML = tutti.length > 10 ? '<span>Eventi ' + (pagina * perPagina + 1) + '–' + (pagina * perPagina + lista.length) + ' di ' + tutti.length + '</span>' +
+    '<span class="ctl"><select id="pPer" aria-label="Eventi per pagina">' + [25, 50, 100].map(n => '<option' + (n === perPagina ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+    '<button type="button" data-p="0"' + (pagina ? '' : ' disabled') + ' aria-label="Prima pagina">«</button>' +
+    '<button type="button" data-p="' + (pagina - 1) + '"' + (pagina ? '' : ' disabled') + '>‹ Precedente</button>' +
+    '<span>Pagina ' + (pagina + 1) + ' di ' + pagine + '</span>' +
+    '<button type="button" data-p="' + (pagina + 1) + '"' + (pagina < pagine - 1 ? '' : ' disabled') + '>Successiva ›</button>' +
+    '<button type="button" data-p="' + (pagine - 1) + '"' + (pagina < pagine - 1 ? '' : ' disabled') + ' aria-label="Ultima pagina">»</button></span>' : '';
   $('ev').innerHTML = lista.length ? lista.map(e => '<li' + (e.allarme ? ' class="a"' : '') + '><span class="tm">' + esc(e.ora.slice(0, 5)) + '</span><span>' +
     esc(nomeDi[e.id] || e.id) + '</span><span>' + (e.allarme ? '▲ ' : '') + esc(e.evento) + (e.app ? ': ' + esc(e.app) : '') + (e.dettaglio ? ' <span class="small">(' + esc(e.dettaglio) + ')</span>' : '') + '</span></li>').join('')
     : '<li class="empty" style="display:block">Nessun evento per questa scelta.</li>';
@@ -436,6 +519,8 @@ $('oggi').addEventListener('click', () => { $('giorno').value = locale(new Date(
 $('ricarica').addEventListener('click', carica);
 $('filtro').addEventListener('change', e => scegli(e.target.value, false));
 $('soloAll').addEventListener('change', () => eventi());
+$('pag').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; pagina = +b.dataset.p; eventi(null, true); $('ev').scrollIntoView({ block: 'nearest' }); });
+$('pag').addEventListener('change', e => { if (e.target.id === 'pPer') { perPagina = +e.target.value; eventi(null, false); } });
 $('righe').addEventListener('click', e => {
   const g = e.target.closest('button[data-g]');
   if (g) { apriGestione(g.dataset.g); return; }
@@ -445,9 +530,11 @@ $('righe').addEventListener('click', e => {
 function statoTel(s) {
   if (!s.versioneApp && !s.wifi && s.batteria == null) return '<span class="small">—</span>';
   const p = [];
-  p.push(s.wifi ? 'Wi-Fi: ' + esc(s.wifi) + (s.wifiSegnale != null ? ' (segnale ' + esc(s.wifiSegnale) + '/4)' : '') : (s.rete ? esc(s.rete) : 'Nessuna rete'));
-  if (s.batteria != null) p.push('Batteria ' + esc(s.batteria) + '%');
-  if (s.sim) p.push('SIM: ' + esc(s.sim));
+  p.push('<b>' + (s.wifi ? 'Wi-Fi ' + esc(s.wifi) + '</b>' + (s.wifiSegnale != null ? ' · ' + esc(s.wifiSegnale) + '/4' : '') : (s.rete ? esc(s.rete) : 'Nessuna rete') + '</b>'));
+  const r2 = [];
+  if (s.batteria != null) r2.push('Batteria ' + esc(s.batteria) + '%');
+  if (s.sim) r2.push('SIM ' + esc(String(s.sim).toLowerCase()));
+  if (r2.length) p.push(r2.join(' · '));
   if (s.versioneApp) p.push('<span class="small">App ' + esc(s.versioneApp) + (s.manutenzione ? ', in manutenzione' : '') + '</span>');
   return p.join('<br>');
 }
