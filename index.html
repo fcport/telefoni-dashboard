@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telefoni aziendali</title>
+<meta name="claude:search" content="Dashboard di controllo dei telefoni aziendali: mette in evidenza le app diverse da Slack aperte su ogni telefono, poi mostra se è collegato, quanto tempo è stato usato Slack, a che ore, gli sblocchi e gli allarmi. Mappa di calore oraria, barre degli ultimi 7 giorni, tabella dei telefoni con pannello per sospendere, bloccare o mandare messaggi ai telefoni, e registro eventi filtrabile. Stile tabellone svizzero bianco e nero con accento rosso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9c9c9c);--line:light-dark(#ddd,#2c2c2c);--red:light-dark(#e4002b,#ff4d6a);--ok:light-dark(#00801a,#0aac23);--zero:light-dark(#f1f1f1,#1d1d1d);--panel:light-dark(#f6f6f6,#161616);
+--s1:light-dark(#cce3fd,#0e3d7e);--s2:light-dark(#9dc8f7,#1757ac);--s3:light-dark(#6aabf1,#2370cd);--s4:light-dark(#338ced,#338ced);--s5:light-dark(#2370cd,#6aabf1);--s6:light-dark(#0f4a96,#9dc8f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header.band{border-top:10px solid var(--ink)}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:6px max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 8px;max-width:22ch}
+h2{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 4px}
+.sub,.note{color:var(--mute);font-size:14px;margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+button{cursor:pointer;font-weight:700}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+label.chk input{min-height:0;width:20px;height:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:3px solid var(--ink);margin-top:24px}
+.kpi{padding:14px 16px 6px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-stretch:112%}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.alarm b{color:var(--red)}
+section{border-top:3px solid var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+/* heatmap */
+.hm{display:grid;grid-template-columns:96px repeat(24,minmax(14px,1fr));gap:2px;min-width:520px;margin-top:16px;font-size:13px}
+.hm .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;align-self:center;font-weight:600}
+.hm .c{height:26px;background:var(--zero);border-radius:2px}
+.hm .h{color:var(--mute);text-align:center;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--mute);font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+/* bars */
+.bars{margin-top:16px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:var(--zero);border-radius:0 4px 4px 0;position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--s4);border-radius:0 4px 4px 0}
+.bar.sel{font-weight:800}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+/* table */
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 8px 9px 0;vertical-align:top;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+tbody tr.on{background:var(--panel);box-shadow:inset 4px 0 var(--ink)}
+.st{font-weight:700;white-space:nowrap}
+.st.on{color:var(--ok)}.st.off{color:var(--red)}
+.al{color:var(--red);font-weight:800}
+.small{font-size:13px;color:var(--mute)}
+/* eventi */
+.ev{list-style:none;margin:16px 0 0;padding:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
+.ev li{display:grid;grid-template-columns:72px 80px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev li.a{color:var(--red);font-weight:700}
+.ev .tm{font-variant-numeric:tabular-nums;color:var(--mute)}
+.ev li.a .tm{color:var(--red)}
+.empty{color:var(--mute);padding:20px 0}
+.okbig{display:flex;gap:16px;align-items:center;padding:20px 0 4px;font-size:clamp(20px,3vw,28px);font-weight:800;font-stretch:112%;color:var(--ok)}
+.okbig b{font-size:1.6em;line-height:1}
+.alt{width:100%}
+.alt td{font-size:16px}
+.alt tr.m td{color:var(--mute)}
+@media(min-width:601px){.alt tr.v td:first-child{box-shadow:inset 4px 0 var(--red);padding-left:12px}}
+.tag{font-size:13px;font-weight:700;white-space:nowrap}
+dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:24px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+dialog h3{font-size:17px;margin:20px 0 4px}
+dialog textarea,dialog input:not([type=checkbox]){width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+dialog .chk{align-items:flex-start;margin:8px 0}
+dialog .chk input{margin-top:4px;flex:none}
+.lbl{display:block;font-weight:700;margin:14px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.pri{background:var(--ink);color:var(--bg)}
+button.dang{border-color:var(--red);color:var(--red);margin-top:8px}
+button.dang:hover{background:var(--red);color:#fff}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--red);font-weight:700;min-height:32px}
+#dEsito{font-weight:700;min-height:1.5em}
+.gest{min-height:36px;padding:4px 12px;font-size:15px}
+.sosp{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:1px 6px;margin:2px 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:3px;display:none;z-index:9;max-width:240px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;border-top:10px solid var(--ink)}
+#login .box{width:min(440px,100%)}
+#login input{width:100%;margin:6px 0 12px}
+#login button{width:100%}
+#lEsito{min-height:1.5em;font-weight:700;color:var(--red)}
+.chi{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+body.fuori #app{display:none}body:not(.fuori) #login{display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body class="fuori">
+<div id="login">
+  <form class="box" id="lForm">
+    <h1>Telefoni aziendali</h1>
+    <p class="sub">Entra con la tua email. Possono entrare solo le persone autorizzate.</p>
+    <div id="lPasso1">
+      <label for="lEmail" class="lbl">Email</label>
+      <input id="lEmail" type="email" autocomplete="email" required>
+      <button type="submit" class="pri" id="lInvia">Mandami il codice</button>
+    </div>
+    <div id="lPasso2" hidden>
+      <p class="note" id="lInfo"></p>
+      <label for="lCodice" class="lbl">Codice di 6 cifre</label>
+      <input id="lCodice" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button type="button" class="pri" id="lEntra">Entra</button>
+      <p><button type="button" id="lIndietro">Usa un'altra email</button></p>
+    </div>
+    <p id="lEsito" role="status"></p>
+  </form>
+</div>
+<div id="app">
+<div class="demo" id="demo" hidden>Anteprima con dati di esempio: i telefoni e gli orari qui sotto sono inventati.</div>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="titolo">Caricamento dei dati…</h1>
+        <p class="sub" id="agg">Telefoni aziendali, identificati per numero di telefono e non per persona.</p>
+      </div>
+      <div class="ctl">
+        <input type="date" id="giorno" aria-label="Giorno">
+        <button id="oggi" type="button">Oggi</button>
+        <button id="ricarica" type="button">Aggiorna</button>
+        <span class="chi"><span id="chiSono"></span> <button id="esci" type="button">Esci</button></span>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<section class="band" id="altre">
+  <div class="wrap">
+    <h2>App diverse da Slack</h2>
+    <p class="note">Ogni volta che su un telefono è stata aperta un'app che non è Slack. Quelle aperte durante la manutenzione dell'amministratore sono in grigio e non sono allarmi.</p>
+    <div id="altreBox"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>Quando è stato usato Slack</h2>
+      <p class="note">Minuti di Slack per ogni ora del giorno scelto, telefono per telefono.</p>
+      <div class="scroll"><div class="hm" id="hm" role="img" aria-label="Mappa oraria di utilizzo di Slack"></div></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div>
+      <h2>Ultimi 7 giorni</h2>
+      <p class="note" id="barsnote">Ore di Slack, tutti i telefoni insieme.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Telefoni</h2>
+    <p class="note">Tocca un telefono per vedere solo i suoi eventi. "Collegato" significa che ha inviato dati negli ultimi 30 minuti. Con "Gestisci" puoi sospenderlo, bloccarlo o mandargli un messaggio.</p>
+    <div class="scroll">
+      <table class="stack" id="tab">
+        <thead><tr><th>Telefono</th><th>Stato</th><th>Ultimo contatto</th><th>Slack</th><th>Primo e ultimo uso</th><th>Sblocchi</th><th>Altre app oggi</th><th>Altre app 7 gg</th><th>Allarmi 7 gg</th><th>Controllo</th></tr></thead>
+        <tbody id="righe"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2>Registro eventi</h2>
+        <p class="note">In rosso: PIN amministratore sbagliati, manutenzioni, errori e app diverse da Slack.</p>
+      </div>
+      <div class="ctl">
+        <select id="filtro" aria-label="Telefono"></select>
+        <label class="chk"><input type="checkbox" id="soloAll"> Solo allarmi</label>
+      </div>
+    </div>
+    <ul class="ev" id="ev"></ul>
+  </div>
+</section>
+<div id="tip" role="tooltip"></div>
+
+<dialog id="dlg" aria-labelledby="dTit">
+  <form method="dialog" id="dForm">
+    <h2 id="dTit">Gestisci telefono</h2>
+    <p class="note" id="dStato"></p>
+    <label class="chk"><input type="checkbox" id="dSosp"> <span><b>Sospendi il telefono</b><br><span class="small">Anche Slack si chiude: resta solo la schermata aziendale.</span></span></label>
+    <label class="chk"><input type="checkbox" id="dFoto"> <span><b>Consenti foto e file in Slack</b><br><span class="small">Galleria, scelta file e fotocamera solo quando Slack le apre.</span></span></label>
+    <label for="dMsg" class="lbl">Messaggio mostrato sul telefono</label>
+    <textarea id="dMsg" rows="2" maxlength="300" placeholder="Es. Riporta il telefono in ufficio entro venerdì"></textarea>
+    <div class="row"><button type="button" id="dSalva" class="pri">Salva impostazioni</button></div>
+    <h3>Comandi immediati</h3>
+    <div class="row">
+      <button type="button" data-cmd="blocca_schermo">Blocca lo schermo</button>
+      <button type="button" data-cmd="fine_manutenzione">Termina la manutenzione</button>
+    </div>
+    <details>
+      <summary>Telefono perso o rubato: cancella tutto</summary>
+      <p class="small">Riporta il telefono alle impostazioni di fabbrica e cancella tutti i dati. Non si può annullare. Per confermare scrivi il nome del telefono.</p>
+      <input id="dConf" aria-label="Nome del telefono per conferma" autocomplete="off">
+      <button type="button" data-cmd="cancella_tutto" class="dang">Cancella tutto</button>
+    </details>
+    <label for="dPin" class="lbl">PIN comandi</label>
+    <input id="dPin" type="password" autocomplete="off" inputmode="text">
+    <p class="note">Il telefono riceve le modifiche al prossimo collegamento: entro 15 minuti, oppure subito se qualcuno tocca il tasto Home.</p>
+    <p id="dEsito" role="status"></p>
+    <div class="row"><button value="chiudi">Chiudi</button></div>
+  </form>
+</dialog>
+</div>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbwiv1AeBG6HsEoe7y45Yx9wv8MaVIp2L9NvgjeWv3ih20LokRj7aCfOUNftvdFB2UzdEA/exec';
+const LIVE = !new URLSearchParams(location.search).has('anteprima');
+let sessione = localStorage.getItem('sessioneTelefoni') || '', utente = null;
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ sessione }, body)) });
+  if (!r.ok) throw new Error('Il server non risponde (' + r.status + ')');
+  return r.json();
+}
+function fuori(msg) {
+  sessione = ''; localStorage.removeItem('sessioneTelefoni');
+  document.body.classList.add('fuori');
+  $('lPasso1').hidden = false; $('lPasso2').hidden = true; $('lEsito').textContent = msg || '';
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const locale = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const ore = m => m >= 60 ? Math.floor(m / 60) + ' h ' + pad(Math.round(m % 60)) + ' min' : Math.round(m) + ' min';
+const giornoIt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }); };
+const SOGLIE = [[1,'--s1','1–9'],[10,'--s2','10–19'],[20,'--s3','20–29'],[30,'--s4','30–39'],[40,'--s5','40–49'],[50,'--s6','50–60']];
+const colore = m => { let v = 'var(--zero)'; for (const [s, c] of SOGLIE) if (m >= s) v = 'var(' + c + ')'; return v; };
+
+let dati = null, scelto = '';
+
+/* ---------- dati di esempio per l'anteprima ---------- */
+function esempio(giorno) {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const oggi = locale(new Date());
+  const base = new Date(giorno + 'T12:00:00');
+  const giorni = []; for (let i = 6; i >= 0; i--) giorni.push(locale(new Date(base - i * 864e5)));
+  const ora = new Date();
+  const telefoni = [], eventi = [];
+  for (let n = 1; n <= 10; n++) {
+    const nome = 'Tel ' + pad(n);
+    const spento = n === 7;
+    const h = new Array(24).fill(0);
+    const finoA = 18; // anteprima: giornata lavorativa intera
+    if (!spento) for (let x = 8; x <= Math.min(18, finoA); x++) if (x !== 13 || rnd() < .3) h[x] = Math.round(rnd() * (x < 10 || x > 16 ? 25 : 55));
+    const tot = h.reduce((a, b) => a + b, 0);
+    const prime = h.findIndex(v => v > 0), ult = 23 - [...h].reverse().findIndex(v => v > 0);
+    const altre = [];
+    const all = n === 9 ? 1 : 0;
+    telefoni.push({ id: 'a1b2c3d4e5f6' + n, nome, ultimoContatto: spento ? ora - 2.3 * 864e5 : ora - rnd() * 14 * 6e4,
+      slackOggi: tot, slackOre: h, slackGiorni: giorni.map((g, i) => i === 6 ? tot : (new Date(g + 'T12:00').getDay() % 6 === 0 ? 0 : Math.round(150 + rnd() * 260))),
+      sblocchi: spento ? 0 : Math.round(8 + rnd() * 30), primoUso: prime >= 0 ? pad(prime) + ':' + pad(Math.floor(rnd() * 59)) : '', ultimoUso: prime >= 0 ? pad(ult) + ':' + pad(Math.floor(rnd() * 59)) : '', altreApp: altre, altre7g: 0, allarmi7g: all,
+      controlli: { sospeso: n === 7, fotoFile: n === 2, messaggio: n === 7 ? 'Riporta il telefono in ufficio' : '', comando: n === 7 ? 'blocca_schermo' : '', statoComando: n === 7 ? 'in attesa' : '' } });
+    h.forEach((m, x) => { if (m) {
+      eventi.push({ ora: pad(x) + ':' + pad(Math.floor(rnd() * 50)) + ':' + pad(Math.floor(rnd() * 59)), id: 'a1b2c3d4e5f6' + n, evento: 'App aperta', app: 'Slack', dettaglio: '', allarme: false });
+      if (rnd() < .5) eventi.push({ ora: pad(x) + ':' + pad(Math.floor(rnd() * 59)) + ':10', id: 'a1b2c3d4e5f6' + n, evento: 'Telefono sbloccato', app: '', dettaglio: '', allarme: false });
+    } });
+  }
+  eventi.push({ ora: '10:41:07', id: 'a1b2c3d4e5f64', evento: 'PIN amministratore ERRATO', app: '', dettaglio: 'tentativo 1', allarme: true });
+  eventi.push({ ora: '10:41:19', id: 'a1b2c3d4e5f64', evento: 'PIN amministratore ERRATO', app: '', dettaglio: 'tentativo 2', allarme: true });
+  eventi.push({ ora: '11:02:33', id: 'a1b2c3d4e5f64', evento: 'App aperta', app: 'Impostazioni', dettaglio: '', allarme: true });
+  eventi.push({ ora: '09:15:00', id: 'a1b2c3d4e5f69', evento: 'MANUTENZIONE: sbloccato da amministratore', app: '', dettaglio: 'per 30 minuti', allarme: true });
+  eventi.push({ ora: '15:20:41', id: 'a1b2c3d4e5f64', evento: 'App aperta', app: 'Fotocamera', dettaglio: '', allarme: true });
+  eventi.push({ ora: '09:16:02', id: 'a1b2c3d4e5f69', evento: 'App aperta', app: 'Impostazioni', dettaglio: '', allarme: false });
+  eventi.push({ ora: '09:21:40', id: 'a1b2c3d4e5f69', evento: 'App aperta', app: 'Play Store', dettaglio: '', allarme: false });
+  eventi.sort((a, b) => b.ora.localeCompare(a.ora));
+  const altreApp = [
+    { ora: '15:20:41', id: 'a1b2c3d4e5f64', app: 'Fotocamera', durataMin: 0.6, manutenzione: false },
+    { ora: '11:02:33', id: 'a1b2c3d4e5f64', app: 'Impostazioni', durataMin: 2.4, manutenzione: false },
+    { ora: '09:21:40', id: 'a1b2c3d4e5f69', app: 'Play Store', durataMin: 4.1, manutenzione: true },
+    { ora: '09:16:02', id: 'a1b2c3d4e5f69', app: 'Impostazioni', durataMin: 1.2, manutenzione: true },
+  ];
+  telefoni[3].altreApp = ['Fotocamera (1)', 'Impostazioni (1)']; telefoni[3].altre7g = 3; telefoni[3].allarmi7g = 5;
+  return { giorno, oggi, giorni, aggiornato: Date.now(), telefoni, eventi, altreApp };
+}
+
+/* ---------- caricamento ---------- */
+function carica() {
+  $('titolo').textContent = 'Caricamento dei dati…';
+  if (LIVE) {
+    if (!sessione) { fuori(); return; }
+    api({ api: 'dati', giorno: $('giorno').value }).then(r => {
+      if (!r.ok) { if (r.error === 'sessione') fuori('Accesso scaduto o revocato: entra di nuovo.'); else $('titolo').textContent = 'Errore: ' + r.error; return; }
+      utente = r.utente; dati = r.dati;
+      document.body.classList.remove('fuori');
+      $('chiSono').textContent = utente.nome;
+      disegna();
+    }).catch(e => { $('titolo').textContent = 'Errore: ' + e.message; });
+  } else {
+    $('demo').hidden = false; document.body.classList.remove('fuori'); $('esci').hidden = true;
+    dati = esempio($('giorno').value || locale(new Date()));
+    disegna();
+  }
+}
+
+/* ---------- disegno ---------- */
+function disegna() {
+  const d = dati, T = d.telefoni, adesso = Date.now();
+  const nomeDi = Object.fromEntries(T.map(t => [t.id, t.nome]));
+  const collegati = T.filter(t => adesso - t.ultimoContatto < 30 * 6e4).length;
+  const attivi = T.filter(t => t.slackOggi > 0).length;
+  const totSlack = T.reduce((a, t) => a + t.slackOggi, 0);
+  const sblocchi = T.reduce((a, t) => a + t.sblocchi, 0);
+  const allarmi = T.reduce((a, t) => a + t.allarmi7g, 0);
+  const eOggi = d.giorno === d.oggi;
+  const quando = eOggi ? 'oggi' : 'il ' + giornoIt(d.giorno);
+  const A = d.altreApp || [];
+  const vietate = A.filter(a => !a.manutenzione);
+  const telViet = new Set(vietate.map(a => a.id)).size;
+
+  $('giorno').value = d.giorno;
+  $('titolo').textContent = !T.length ? 'Nessun telefono ha ancora inviato dati'
+    : telViet ? (telViet === 1 ? '1 telefono ha aperto app diverse da Slack ' : telViet + ' telefoni hanno aperto app diverse da Slack ') + quando
+    : 'Solo Slack su tutti i telefoni ' + quando;
+  $('agg').textContent = 'Telefoni identificati per numero, non per persona. Dati aggiornati alle ' +
+    new Date(d.aggiornato).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '.';
+
+  const k = [
+    [vietate.length, vietate.length === 1 ? 'apertura di app diverse da Slack' : 'aperture di app diverse da Slack', vietate.length > 0],
+    [collegati + ' / ' + T.length, 'collegati adesso', false],
+    [attivi + ' / ' + T.length, 'hanno usato Slack', false],
+    [Math.round(totSlack / 6) / 10 + ' h', 'di Slack in totale', false],
+    [allarmi, allarmi ? 'allarmi negli ultimi 7 giorni' : 'nessun allarme in 7 giorni', allarmi > 0],
+  ];
+  $('kpis').innerHTML = k.map(([v, l, a]) => '<div class="kpi' + (a ? ' alarm' : '') + '"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
+
+  // App diverse da Slack
+  const nomeT = id => nomeDi[id] || id;
+  $('altreBox').innerHTML = !A.length
+    ? '<div class="okbig"><b>✓</b><span>Nessuna app diversa da Slack è stata aperta ' + esc(quando) + '.</span></div>'
+    : '<div class="scroll"><table class="alt stack"><thead><tr><th>Ora</th><th>Telefono</th><th>App aperta</th><th>Quanto è rimasta aperta</th><th>Contesto</th></tr></thead><tbody>' +
+      A.map(a => '<tr class="' + (a.manutenzione ? 'm' : 'v') + '"><td>' + esc(a.ora.slice(0, 5)) + '</td><td><b>' + esc(nomeT(a.id)) + '</b></td><td><b>' + esc(a.app) + '</b></td><td>' +
+        (a.durataMin == null ? 'ancora aperta' : a.durataMin < 1 ? 'meno di 1 min' : esc(ore(a.durataMin))) + '</td><td>' +
+        (a.manutenzione ? '<span class="tag">Durante la manutenzione</span>' : '<span class="tag al">▲ Fuori manutenzione</span>') + '</td></tr>').join('') +
+      '</tbody></table></div>';
+
+  // Mappa oraria
+  let hm = '<div></div>' + Array.from({ length: 24 }, (_, h) => '<div class="h">' + (h % 3 ? '' : h) + '</div>').join('');
+  hm += T.map(t => '<div class="rl" title="' + esc(t.nome) + '">' + esc(t.nome) + '</div>' +
+    t.slackOre.map((m, h) => '<div class="c" style="background:' + colore(m) + '" data-tip="' +
+      esc(t.nome + ', ' + pad(h) + ':00–' + pad(h) + ':59: ' + (m ? m + ' min di Slack' : 'nessun uso')) + '"></div>').join('')).join('');
+  $('hm').innerHTML = hm;
+  $('leg').innerHTML = '<span><i style="background:var(--zero)"></i>0 min</span>' +
+    SOGLIE.map(([, c, l]) => '<span><i style="background:var(' + c + ')"></i>' + l + '</span>').join('') + '<span>minuti nell\'ora</span>';
+
+  // Barre 7 giorni
+  const perGiorno = d.giorni.map((g, i) => T.reduce((a, t) => a + (t.slackGiorni[i] || 0), 0));
+  const max = Math.max(1, ...perGiorno);
+  $('bars').innerHTML = d.giorni.map((g, i) => '<div class="bar' + (g === d.giorno ? ' sel' : '') + '" data-tip="' +
+    esc(giornoIt(g) + ': ' + ore(perGiorno[i]) + ' di Slack') + '"><span>' + esc(giornoIt(g)) + '</span><div class="t"><i style="width:' +
+    (perGiorno[i] / max * 100).toFixed(1) + '%"></i></div><span class="v">' + (Math.round(perGiorno[i] / 6) / 10) + ' h</span></div>').join('');
+
+  // Tabella
+  $('righe').innerHTML = T.length ? T.map(t => {
+    const on = adesso - t.ultimoContatto < 30 * 6e4;
+    const c = t.controlli || {};
+    const uc = t.ultimoContatto ? new Date(t.ultimoContatto).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'mai';
+    return '<tr data-id="' + esc(t.id) + '"' + (scelto === t.id ? ' class="on"' : '') + '><td><b>' + esc(t.nome) + '</b><div class="small">ID …' + esc(t.id.slice(-6)) + '</div></td>' +
+      '<td><span class="st ' + (on ? 'on">● Collegato' : 'off">○ Non collegato') + '</span></td>' +
+      '<td>' + esc(uc) + '</td><td>' + esc(ore(t.slackOggi)) + '</td>' +
+      '<td>' + (t.primoUso ? esc(t.primoUso + ' – ' + t.ultimoUso) : '—') + '</td><td>' + esc(t.sblocchi) + '</td>' +
+      '<td>' + (t.altreApp.length ? '<span class="al">▲ ' + esc(t.altreApp.join(', ')) + '</span>' : '—') + '</td>' +
+      '<td' + (t.altre7g ? ' class="al">▲ ' : '>') + esc(t.altre7g || 0) + '</td>' +
+      '<td' + (t.allarmi7g ? ' class="al">▲ ' : '>') + esc(t.allarmi7g) + '</td>' +
+      '<td>' + (c.sospeso ? '<span class="sosp">Sospeso</span><br>' : '') + (c.fotoFile ? '<span class="small">Foto e file sì</span><br>' : '') +
+      (!LIVE || (utente && utente.comandi) ? '<button type="button" class="gest" data-g="' + esc(t.id) + '">Gestisci</button>' : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="10" class="empty">Quando i telefoni inviano i primi registri compariranno qui.</td></tr>';
+
+  // Filtro eventi
+  const f = $('filtro');
+  f.innerHTML = '<option value="">Tutti i telefoni</option>' + T.map(t => '<option value="' + esc(t.id) + '">' + esc(t.nome) + '</option>').join('');
+  f.value = scelto;
+  eventi(nomeDi);
+}
+
+function eventi(nomeDi) {
+  nomeDi = nomeDi || Object.fromEntries(dati.telefoni.map(t => [t.id, t.nome]));
+  const solo = $('soloAll').checked;
+  const lista = dati.eventi.filter(e => (!scelto || e.id === scelto) && (!solo || e.allarme));
+  $('ev').innerHTML = lista.length ? lista.map(e => '<li' + (e.allarme ? ' class="a"' : '') + '><span class="tm">' + esc(e.ora.slice(0, 5)) + '</span><span>' +
+    esc(nomeDi[e.id] || e.id) + '</span><span>' + (e.allarme ? '▲ ' : '') + esc(e.evento) + (e.app ? ': ' + esc(e.app) : '') + (e.dettaglio ? ' <span class="small">(' + esc(e.dettaglio) + ')</span>' : '') + '</span></li>').join('')
+    : '<li class="empty" style="display:block">Nessun evento per questa scelta.</li>';
+}
+
+function scegli(id, toggle) {
+  scelto = toggle && scelto === id ? '' : id;
+  $('filtro').value = scelto;
+  document.querySelectorAll('#righe tr').forEach(r => r.classList.toggle('on', r.dataset.id === scelto));
+  eventi();
+}
+
+/* ---------- eventi pagina ---------- */
+$('giorno').value = locale(new Date());
+$('giorno').addEventListener('change', carica);
+$('oggi').addEventListener('click', () => { $('giorno').value = locale(new Date()); carica(); });
+$('ricarica').addEventListener('click', carica);
+$('filtro').addEventListener('change', e => scegli(e.target.value, false));
+$('soloAll').addEventListener('change', () => eventi());
+$('righe').addEventListener('click', e => {
+  const g = e.target.closest('button[data-g]');
+  if (g) { apriGestione(g.dataset.g); return; }
+  const r = e.target.closest('tr[data-id]'); if (r) scegli(r.dataset.id, true);
+});
+
+/* ---------- gestione telefono ---------- */
+const NOMI_CMD = { blocca_schermo: 'blocca lo schermo', fine_manutenzione: 'termina la manutenzione', cancella_tutto: 'cancella tutto' };
+let gest = null;
+function apriGestione(id) {
+  gest = dati.telefoni.find(t => t.id === id); if (!gest) return;
+  const c = gest.controlli || {};
+  $('dTit').textContent = 'Gestisci ' + gest.nome;
+  $('dSosp').checked = !!c.sospeso; $('dFoto').checked = !!c.fotoFile; $('dMsg').value = c.messaggio || '';
+  $('dConf').value = ''; $('dEsito').textContent = '';
+  $('dStato').textContent = c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.';
+  $('dlg').showModal();
+}
+function invia(cambi, msgOk) {
+  const pin = $('dPin').value;
+  if (!pin) { $('dEsito').textContent = 'Scrivi il PIN comandi.'; $('dPin').focus(); return; }
+  $('dEsito').textContent = 'Invio…';
+  const fatto = c => { gest.controlli = c; $('dEsito').textContent = msgOk; disegna();
+    $('dStato').textContent = c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.'; };
+  if (LIVE) {
+    api({ api: 'controlli', pin, id: gest.id, cambi }).then(r => {
+      if (r.ok) fatto(r.controlli);
+      else if (r.error === 'sessione') { $('dlg').close(); fuori('Accesso scaduto o revocato: entra di nuovo.'); }
+      else $('dEsito').textContent = 'Non riuscito: ' + r.error;
+    }).catch(e => { $('dEsito').textContent = 'Non riuscito: ' + e.message; });
+  } else {
+    const c = Object.assign({}, gest.controlli, cambi);
+    if (cambi.comando) { c.comando = cambi.comando; c.statoComando = 'in attesa'; }
+    fatto(c); $('dEsito').textContent = msgOk + ' (anteprima: nessun telefono reale)';
+  }
+}
+$('dSalva').addEventListener('click', () => invia({ sospeso: $('dSosp').checked, fotoFile: $('dFoto').checked, messaggio: $('dMsg').value.trim() }, 'Impostazioni salvate. Il telefono le riceve entro 15 minuti.'));
+$('dlg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cmd]'); if (!b) return;
+  const cmd = b.dataset.cmd;
+  if (cmd === 'cancella_tutto' && $('dConf').value.trim() !== gest.nome) { $('dEsito').textContent = 'Per cancellare scrivi esattamente: ' + gest.nome; $('dConf').focus(); return; }
+  invia({ comando: cmd }, 'Comando "' + NOMI_CMD[cmd] + '" in attesa: il telefono lo esegue al prossimo collegamento.');
+});
+const tip = $('tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = 'block';
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+/* ---------- accesso ---------- */
+let emailInviata = '';
+$('lForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!$('lPasso2').hidden) { $('lEntra').click(); return; }
+  const email = $('lEmail').value.trim();
+  if (!email) return;
+  $('lEsito').textContent = 'Invio…'; $('lInvia').disabled = true;
+  api({ api: 'codice', email }).then(() => {
+    emailInviata = email;
+    $('lPasso1').hidden = true; $('lPasso2').hidden = false; $('lEsito').textContent = '';
+    $('lInfo').textContent = 'Se ' + email + ' è autorizzata, le abbiamo mandato un codice. Controlla anche lo spam.';
+    $('lCodice').value = ''; $('lCodice').focus();
+  }).catch(err => { $('lEsito').textContent = 'Errore: ' + err.message; }).finally(() => { $('lInvia').disabled = false; });
+});
+$('lEntra').addEventListener('click', () => {
+  const codice = $('lCodice').value.trim();
+  if (!/^\d{6}$/.test(codice)) { $('lEsito').textContent = 'Scrivi le 6 cifre del codice.'; return; }
+  $('lEsito').textContent = 'Controllo…';
+  api({ api: 'entra', email: emailInviata, codice }).then(r => {
+    if (!r.ok) { $('lEsito').textContent = r.error; return; }
+    sessione = r.sessione; localStorage.setItem('sessioneTelefoni', sessione);
+    $('lEsito').textContent = ''; carica();
+  }).catch(err => { $('lEsito').textContent = 'Errore: ' + err.message; });
+});
+$('lIndietro').addEventListener('click', () => { $('lPasso1').hidden = false; $('lPasso2').hidden = true; $('lEsito').textContent = ''; });
+$('esci').addEventListener('click', () => { api({ api: 'esci' }).catch(() => {}); fuori('Sei uscito.'); });
+
+carica();
+setInterval(() => { if (!sessione && LIVE) return; if ($('giorno').value === locale(new Date())) carica(); }, 5 * 60e3);
+}
+</script>
+</body>
+</html>
