@@ -172,8 +172,8 @@ body:not(.fuori) #ipoLogin{display:none}
 #ipoLogin{position:fixed;top:14px;right:14px;z-index:30;background:rgb(255 255 255 / .12);border-color:rgb(255 255 255 / .4);color:#fff}
 .hm .c{position:relative}.hm .c .n{display:none}
 .salta{position:absolute;left:-9999px;top:0}.salta:focus{left:12px;top:12px;z-index:50;background:#ffde00;color:#000;padding:10px 16px;font-weight:700;border-radius:8px}
-html.ipo{--bg:#fff;--card:#fff;--ink:#000;--mute:#1a1a1a;--line:#000;--brand:#1a0b3d;--brand2:#2b1059;--acc:#3a1a8c;--acc-soft:#ece6ff;--red:#a8001b;--red-soft:#ffe3e8;--ok:#005c2e;--ok-soft:#dff5e8;--zero:#f2f2f2;--panel:#f2f2f2;
-  --s1:#d9ccff;--s2:#b39bff;--s3:#8a6cf0;--s4:#5b3cc4;--s5:#3d2490;--s6:#1f0f55;--sh:0 0 0 2px #000}
+html.ipo{--bg:#fff;--card:#fff;--ink:#000;--mute:#1a1a1a;--line:#000;--brand:#1a0b3d;--brand2:#2b1059;--acc:#3a1a8c;--acc-soft:#ece6ff;--red:#8f0018;--red-soft:#fff;--ok:#005c2e;--ok-soft:#dff5e8;--zero:#f2f2f2;--panel:#f2f2f2;
+  --s1:#d9ccff;--s2:#b39bff;--s3:#a48ff7;--s4:#5b3cc4;--s5:#3d2490;--s6:#1f0f55;--sh:0 0 0 2px #000}
 html.ipo body{font-size:19px;line-height:1.6}
 html.ipo .small,html.ipo .note,html.ipo .sub,html.ipo th,html.ipo .kpi span,html.ipo .legend,html.ipo .tag,html.ipo .st,html.ipo .wait,html.ipo .ev li,html.ipo table,html.ipo .bar{font-size:17px}
 html.ipo h1{font-size:clamp(28px,4vw,40px)}html.ipo h2{font-size:24px}
@@ -191,6 +191,7 @@ html.ipo .hm{grid-template-columns:120px repeat(24,minmax(26px,1fr));min-width:8
 html.ipo .hm .c{height:34px;border:1px solid #000;display:grid;place-items:center}
 html.ipo .hm .c .n{display:block;font-size:13px;font-weight:700;color:#000}html.ipo .hm .c.scuro .n{color:#fff}
 html.ipo .hm .rl{font-size:16px}
+html.ipo .tag.al,html.ipo .ev li.a{border:2px solid var(--red)}html.ipo .scroll:focus-visible{outline-offset:-4px}
 html.ipo .lbl,html.ipo .card h3{font-size:17px;color:#000}html.ipo .tg b{font-size:18px}html.ipo .st.off{border:2px solid var(--red)}
 html.ipo .gest{font-size:17px;min-height:44px}
 html.ipo .kpi b{color:#000}html.ipo .kpi.alarm b{color:var(--red)}
@@ -262,7 +263,7 @@ html.ipo .ipoBtn{background:#ffde00!important;color:#000!important;border-color:
     <div>
       <h2>Quando è stato usato Slack</h2>
       <p class="note">Minuti di Slack per ogni ora del giorno scelto, telefono per telefono.</p>
-      <div class="scroll"><div class="hm" id="hm" role="img" aria-label="Mappa oraria di utilizzo di Slack"></div></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Mappa oraria, scorrevole"><div class="hm" id="hm" role="img" aria-label="Mappa oraria di utilizzo di Slack"></div></div>
       <div class="legend" id="leg"></div>
     </div>
     <div>
