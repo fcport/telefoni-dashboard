@@ -83,6 +83,12 @@ tbody tr.on{background:var(--acc-soft);box-shadow:inset 3px 0 var(--acc)}
 .small{font-size:12.5px;color:var(--mute)}
 /* eventi */
 .ev{list-style:none;margin:16px 0 0;padding:0}
+details.pul{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+details.pul summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.pulG{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;align-items:end;padding-bottom:6px}
+.pulG fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}.pulG legend{font-weight:600;font-size:13px;margin-bottom:5px;padding:0}
+.pulG label.chk input{width:18px;height:18px}.pulG input[type=password],.pulG input[type=date],.pulG select,.pulG button{width:100%;max-width:100%;box-sizing:border-box}
+#pEsito{margin:4px 0 12px;min-height:1.4em}#pEsito.ok{color:#11663f}#pEsito.err{color:var(--red)}
 .pag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13.5px;color:var(--mute)}
 .pag .ctl{gap:6px}.pag button{min-height:34px;padding:4px 12px;font-size:13.5px}.pag button[disabled]{opacity:.4;cursor:default;border-color:var(--line);color:var(--mute)}
 .pag select{min-height:34px;padding:4px 8px;font-size:13.5px}
@@ -195,7 +201,7 @@ html.ipo .tag.al,html.ipo .ev li.a{border:2px solid var(--red)}html.ipo .scroll:
 html.ipo .lbl,html.ipo .card h3{font-size:22px;color:#000}html.ipo .tg b{font-size:23px}html.ipo .st.off{border:2px solid var(--red)}
 html.ipo .gest{font-size:21px;min-height:52px}
 html.ipo .kpi b{color:#000}html.ipo .kpi.alarm b{color:var(--red)}
-html.ipo dialog{width:min(820px,100vw)}html.ipo .kpi b{font-size:40px}html.ipo td,html.ipo th{padding:12px 10px}html.ipo .tg{min-height:56px;gap:14px}html.ipo .wrap{max-width:1500px}html.ipo .bar b,html.ipo .bar span:last-child{white-space:nowrap}
+html.ipo dialog{width:min(820px,100vw)}html.ipo .kpi b{font-size:40px}html.ipo td,html.ipo th{padding:12px 10px}html.ipo .tg{min-height:56px;gap:14px}html.ipo .wrap{max-width:1500px}html.ipo .bar b,html.ipo .bar span:last-child{white-space:nowrap}html.ipo details.pul{border:2px solid #000}html.ipo details.pul summary,html.ipo .pulG legend{font-size:23px;color:#000}html.ipo .pulG label.chk{font-size:22px}html.ipo .pulG label.chk input{width:28px;height:28px}html.ipo #pEsito.ok{color:#0b4f1e}html.ipo .pag,html.ipo .pag button,html.ipo .pag select{font-size:21px}html.ipo .pulG{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 html.ipo *,html.ipo *::before,html.ipo *::after{animation-duration:0s!important;transition:none!important}
 html.ipo .spin{animation:gira 1.2s linear infinite!important}
 html.ipo .ipoBtn{background:#ffde00!important;color:#000!important;border-color:#000!important}
@@ -301,6 +307,21 @@ html.ipo .ipoBtn{background:#ffde00!important;color:#000!important;border-color:
     </div>
     <ul class="ev" id="ev"></ul>
     <div class="pag" id="pag"></div>
+    <details class="pul" id="pulBox" hidden>
+      <summary>Pulizia dei registri</summary>
+      <p class="note">Cancella per sempre gli eventi salvati nel foglio. La pulizia viene annotata nel registro con il tuo nome. I registri più vecchi di 14 giorni si cancellano già da soli ogni notte.</p>
+      <div class="pulG">
+        <div><label for="pTel" class="lbl">Telefono</label><select id="pTel"></select></div>
+        <fieldset><legend>Quali eventi</legend>
+          <label class="chk"><input type="radio" name="pQuali" value="prima" checked> Prima del giorno</label>
+          <input id="pData" type="date" aria-label="Cancella gli eventi prima di questo giorno">
+          <label class="chk"><input type="radio" name="pQuali" value="tutto"> Tutti, anche quelli di oggi</label>
+        </fieldset>
+        <div><label for="pPin" class="lbl">PIN comandi</label><input id="pPin" type="password" autocomplete="off"></div>
+        <div><button type="button" class="dang" id="pVai">Cancella registri</button></div>
+      </div>
+      <p id="pEsito" role="status" aria-live="polite"></p>
+    </details>
   </div>
 </section>
 <div id="tip" role="tooltip"></div>
@@ -544,6 +565,9 @@ function disegna() {
   const f = $('filtro');
   f.innerHTML = '<option value="">Tutti i telefoni</option>' + T.map(t => '<option value="' + esc(t.id) + '">' + esc(t.nome) + '</option>').join('');
   f.value = scelto;
+  const pt = $('pTel'), pv = pt.value;
+  pt.innerHTML = f.innerHTML; pt.value = pv;
+  $('pulBox').hidden = !(!LIVE || (utente && utente.comandi));
   eventi(nomeDi);
 }
 
@@ -681,6 +705,39 @@ $('dlg').addEventListener('click', e => {
   if (cmd === 'cancella_tutto' && $('dConf').value.trim() !== gest.nome) { $('dEsito').textContent = 'Per cancellare scrivi esattamente: ' + gest.nome; $('dConf').focus(); return; }
   invia({ comando: cmd }, 'Comando "' + NOMI_CMD[cmd] + '" in attesa: il telefono lo esegue al prossimo collegamento.');
 });
+/* ---------- pulizia registri ---------- */
+{
+  const d = new Date(); d.setDate(d.getDate() - 7); $('pData').value = locale(d);
+  let conferma = 0;
+  const btn = $('pVai'), esito = $('pEsito');
+  const msg = (t, c) => { esito.className = c || ''; esito.textContent = t; };
+  function descr() {
+    const tel = $('pTel').selectedOptions[0] ? $('pTel').selectedOptions[0].textContent : 'Tutti i telefoni';
+    const tutto = document.querySelector('input[name=pQuali]:checked').value === 'tutto';
+    return (tutto ? 'tutti gli eventi' : 'gli eventi prima del ' + dataIt($('pData').value)) + ' di ' + (tel === 'Tutti i telefoni' ? 'tutti i telefoni' : tel);
+  }
+  ['pTel', 'pData', 'pPin'].forEach(id => $(id).addEventListener('input', () => { conferma = 0; btn.textContent = 'Cancella registri'; }));
+  document.querySelectorAll('input[name=pQuali]').forEach(r => r.addEventListener('change', () => { conferma = 0; btn.textContent = 'Cancella registri'; }));
+  btn.addEventListener('click', () => {
+    const tutto = document.querySelector('input[name=pQuali]:checked').value === 'tutto';
+    if (!tutto && !$('pData').value) { msg('Scegli il giorno.', 'err'); $('pData').focus(); return; }
+    if (!$('pPin').value) { msg('Scrivi il PIN comandi.', 'err'); $('pPin').focus(); return; }
+    if (Date.now() - conferma > 15000) {
+      conferma = Date.now(); btn.textContent = 'Sì, cancella';
+      msg('Stai per cancellare ' + descr() + '. Non si può annullare: premi "Sì, cancella" per confermare.', 'err');
+      return;
+    }
+    conferma = 0;
+    const body = { api: 'pulisci', pin: $('pPin').value, id: $('pTel').value, prima: tutto ? '' : $('pData').value };
+    if (!LIVE) { btn.textContent = 'Cancella registri'; msg('Anteprima: nessun registro reale cancellato.', 'ok'); return; }
+    const fine = occupato(btn, 'Cancello…'); msg('Cancellazione in corso…');
+    api(body).then(r => {
+      if (r.ok) { $('pPin').value = ''; msg('Fatto: cancellati ' + r.cancellati + ' eventi.', 'ok'); carica(true); }
+      else if (r.error === 'sessione') fuori('Accesso scaduto o revocato: entra di nuovo.');
+      else msg('Non riuscito: ' + r.error, 'err');
+    }).catch(e => msg('Non riuscito: ' + e.message, 'err')).finally(() => { fine(); btn.textContent = 'Cancella registri'; });
+  });
+}
 const tip = $('tip');
 document.addEventListener('pointermove', e => {
   const t = e.target.closest && e.target.closest('[data-tip]');
