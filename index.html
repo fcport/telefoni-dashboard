@@ -175,7 +175,7 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
     <p class="note">Tocca un telefono per vedere solo i suoi eventi. "Collegato" significa che ha inviato dati negli ultimi 30 minuti. Con "Gestisci" puoi sospenderlo, bloccarlo o mandargli un messaggio.</p>
     <div class="scroll">
       <table class="stack" id="tab">
-        <thead><tr><th>Telefono</th><th>Stato</th><th>Ultimo contatto</th><th>Slack</th><th>Primo e ultimo uso</th><th>Sblocchi</th><th>Altre app oggi</th><th>Altre app 7 gg</th><th>Allarmi 7 gg</th><th>Controllo</th></tr></thead>
+        <thead><tr><th>Telefono</th><th>Stato</th><th>Ultimo contatto</th><th>Slack</th><th>Primo e ultimo uso</th><th>Sblocchi</th><th>Altre app oggi</th><th>Altre app 7 gg</th><th>Allarmi 7 gg</th><th>Telefono ora</th><th>Controllo</th></tr></thead>
         <tbody id="righe"></tbody>
       </table>
     </div>
@@ -204,7 +204,20 @@ body.fuori #app{display:none}body:not(.fuori) #login{display:none}
     <h2 id="dTit">Gestisci telefono</h2>
     <p class="note" id="dStato"></p>
     <label class="chk"><input type="checkbox" id="dSosp"> <span><b>Sospendi il telefono</b><br><span class="small">Anche Slack si chiude: resta solo la schermata aziendale.</span></span></label>
-    <label class="chk"><input type="checkbox" id="dFoto"> <span><b>Consenti foto e file in Slack</b><br><span class="small">Galleria, scelta file e fotocamera solo quando Slack le apre.</span></span></label>
+    <h3>Cosa può usare il telefono</h3>
+    <label class="chk"><input type="checkbox" id="dGalleria"> <span><b>Galleria e fotocamera</b><br><span class="small">Per allegare foto in Slack, solo quando Slack le apre.</span></span></label>
+    <label class="chk"><input type="checkbox" id="dFile"> <span><b>File</b><br><span class="small">Scelta di documenti dal telefono per allegarli in Slack.</span></span></label>
+    <label class="chk"><input type="checkbox" id="dDrive"> <span><b>Google Drive</b><br><span class="small">Allegare file da Drive.</span></span></label>
+    <label class="chk"><input type="checkbox" id="dDettatura"> <span><b>Dettatura vocale</b><br><span class="small">Il microfono sulla tastiera per scrivere a voce.</span></span></label>
+    <label class="chk"><input type="checkbox" id="dSim"> <span><b>SIM e dati mobili</b><br><span class="small">Spento: il telefono usa solo il Wi-Fi.</span></span></label>
+    <h3>Wi-Fi</h3>
+    <p class="note" id="dWifiOra"></p>
+    <label for="dSsid" class="lbl">Rete Wi-Fi imposta (vuoto = libero)</label>
+    <input id="dSsid" autocomplete="off" maxlength="64" placeholder="Nome della rete">
+    <label for="dWpwd" class="lbl">Password della rete Wi-Fi</label>
+    <input id="dWpwd" type="password" autocomplete="new-password" maxlength="63">
+    <p class="small" id="dWpwdNota"></p>
+    <p class="small">Luminosità e rotazione dello schermo restano libere sul telefono.</p>
     <label for="dMsg" class="lbl">Messaggio mostrato sul telefono</label>
     <textarea id="dMsg" rows="2" maxlength="300" placeholder="Es. Riporta il telefono in ufficio entro venerdì"></textarea>
     <div class="row"><button type="button" id="dSalva" class="pri">Salva impostazioni</button></div>
@@ -275,7 +288,8 @@ function esempio(giorno) {
     telefoni.push({ id: 'a1b2c3d4e5f6' + n, nome, ultimoContatto: spento ? ora - 2.3 * 864e5 : ora - rnd() * 14 * 6e4,
       slackOggi: tot, slackOre: h, slackGiorni: giorni.map((g, i) => i === 6 ? tot : (new Date(g + 'T12:00').getDay() % 6 === 0 ? 0 : Math.round(150 + rnd() * 260))),
       sblocchi: spento ? 0 : Math.round(8 + rnd() * 30), primoUso: prime >= 0 ? pad(prime) + ':' + pad(Math.floor(rnd() * 59)) : '', ultimoUso: prime >= 0 ? pad(ult) + ':' + pad(Math.floor(rnd() * 59)) : '', altreApp: altre, altre7g: 0, allarmi7g: all,
-      controlli: { sospeso: n === 7, fotoFile: n === 2, messaggio: n === 7 ? 'Riporta il telefono in ufficio' : '', comando: n === 7 ? 'blocca_schermo' : '', statoComando: n === 7 ? 'in attesa' : '' } });
+      stato: spento ? {} : { versioneApp: '1.5', wifi: n === 4 ? '' : 'Ufficio', wifiSegnale: n === 3 ? 1 : 3, rete: n === 4 ? 'Dati mobili' : 'Wi-Fi', sim: n === 4 ? 'Attiva' : 'Disattivata', batteria: Math.round(20 + rnd() * 80) },
+      controlli: { sospeso: n === 7, galleria: n !== 5, file: true, drive: n === 2, dettatura: true, sim: n === 4, wifiSsid: n === 6 ? 'Ufficio' : '', wifiPasswordImpostata: n === 6, messaggio: n === 7 ? 'Riporta il telefono in ufficio' : '', comando: n === 7 ? 'blocca_schermo' : '', statoComando: n === 7 ? 'in attesa' : '' } });
     h.forEach((m, x) => { if (m) {
       eventi.push({ ora: pad(x) + ':' + pad(Math.floor(rnd() * 50)) + ':' + pad(Math.floor(rnd() * 59)), id: 'a1b2c3d4e5f6' + n, evento: 'App aperta', app: 'Slack', dettaglio: '', allarme: false });
       if (rnd() < .5) eventi.push({ ora: pad(x) + ':' + pad(Math.floor(rnd() * 59)) + ':10', id: 'a1b2c3d4e5f6' + n, evento: 'Telefono sbloccato', app: '', dettaglio: '', allarme: false });
@@ -387,9 +401,10 @@ function disegna() {
       '<td>' + (t.altreApp.length ? '<span class="al">▲ ' + esc(t.altreApp.join(', ')) + '</span>' : '—') + '</td>' +
       '<td' + (t.altre7g ? ' class="al">▲ ' : '>') + esc(t.altre7g || 0) + '</td>' +
       '<td' + (t.allarmi7g ? ' class="al">▲ ' : '>') + esc(t.allarmi7g) + '</td>' +
-      '<td>' + (c.sospeso ? '<span class="sosp">Sospeso</span><br>' : '') + (c.fotoFile ? '<span class="small">Foto e file sì</span><br>' : '') +
+      '<td>' + statoTel(t.stato || {}) + '</td>' +
+      '<td>' + (c.sospeso ? '<span class="sosp">Sospeso</span><br>' : '') + '<span class="small">' + esc(elencoAttivi(c)) + '</span><br>' +
       (!LIVE || (utente && utente.comandi) ? '<button type="button" class="gest" data-g="' + esc(t.id) + '">Gestisci</button>' : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="10" class="empty">Quando i telefoni inviano i primi registri compariranno qui.</td></tr>';
+  }).join('') : '<tr><td colspan="11" class="empty">Quando i telefoni inviano i primi registri compariranno qui.</td></tr>';
 
   // Filtro eventi
   const f = $('filtro');
@@ -427,6 +442,22 @@ $('righe').addEventListener('click', e => {
   const r = e.target.closest('tr[data-id]'); if (r) scegli(r.dataset.id, true);
 });
 
+function statoTel(s) {
+  if (!s.versioneApp && !s.wifi && s.batteria == null) return '<span class="small">—</span>';
+  const p = [];
+  p.push(s.wifi ? 'Wi-Fi: ' + esc(s.wifi) + (s.wifiSegnale != null ? ' (segnale ' + esc(s.wifiSegnale) + '/4)' : '') : (s.rete ? esc(s.rete) : 'Nessuna rete'));
+  if (s.batteria != null) p.push('Batteria ' + esc(s.batteria) + '%');
+  if (s.sim) p.push('SIM: ' + esc(s.sim));
+  if (s.versioneApp) p.push('<span class="small">App ' + esc(s.versioneApp) + (s.manutenzione ? ', in manutenzione' : '') + '</span>');
+  return p.join('<br>');
+}
+const VOCI = [['galleria', 'Galleria', true], ['file', 'File', true], ['drive', 'Drive', false], ['dettatura', 'Dettatura', true], ['sim', 'SIM', false]];
+const val = (c, k, d) => typeof c[k] === 'boolean' ? c[k] : d;
+function elencoAttivi(c) {
+  const on = VOCI.filter(([k, , d]) => val(c, k, d)).map(v => v[1]);
+  return (on.length ? on.join(', ') : 'Solo Slack') + (c.wifiSsid ? ' · Wi-Fi: ' + c.wifiSsid : '');
+}
+
 /* ---------- gestione telefono ---------- */
 const NOMI_CMD = { blocca_schermo: 'blocca lo schermo', fine_manutenzione: 'termina la manutenzione', cancella_tutto: 'cancella tutto' };
 let gest = null;
@@ -434,7 +465,12 @@ function apriGestione(id) {
   gest = dati.telefoni.find(t => t.id === id); if (!gest) return;
   const c = gest.controlli || {};
   $('dTit').textContent = 'Gestisci ' + gest.nome;
-  $('dSosp').checked = !!c.sospeso; $('dFoto').checked = !!c.fotoFile; $('dMsg').value = c.messaggio || '';
+  $('dSosp').checked = !!c.sospeso; $('dMsg').value = c.messaggio || '';
+  VOCI.forEach(([k, , d]) => { $('d' + k[0].toUpperCase() + k.slice(1)).checked = val(c, k, d); });
+  $('dSsid').value = c.wifiSsid || ''; $('dWpwd').value = '';
+  $('dWpwdNota').textContent = c.wifiPasswordImpostata ? 'Password già impostata: lascia vuoto per non cambiarla.' : '';
+  const s = gest.stato || {};
+  $('dWifiOra').textContent = s.wifi ? 'Adesso è collegato a: ' + s.wifi + '.' : (s.rete ? 'Adesso usa: ' + s.rete + '.' : 'Rete attuale non ancora nota.');
   $('dConf').value = ''; $('dEsito').textContent = '';
   $('dStato').textContent = c.comando ? 'Ultimo comando: ' + (NOMI_CMD[c.comando] || c.comando) + ' (' + (c.statoComando || 'in attesa') + ').' : 'Nessun comando inviato.';
   $('dlg').showModal();
@@ -453,11 +489,13 @@ function invia(cambi, msgOk) {
     }).catch(e => { $('dEsito').textContent = 'Non riuscito: ' + e.message; });
   } else {
     const c = Object.assign({}, gest.controlli, cambi);
+    if (c.wifiPassword) c.wifiPasswordImpostata = true; if (!c.wifiSsid) c.wifiPasswordImpostata = false; delete c.wifiPassword;
     if (cambi.comando) { c.comando = cambi.comando; c.statoComando = 'in attesa'; }
     fatto(c); $('dEsito').textContent = msgOk + ' (anteprima: nessun telefono reale)';
   }
 }
-$('dSalva').addEventListener('click', () => invia({ sospeso: $('dSosp').checked, fotoFile: $('dFoto').checked, messaggio: $('dMsg').value.trim() }, 'Impostazioni salvate. Il telefono le riceve entro 15 minuti.'));
+$('dSalva').addEventListener('click', () => invia(Object.assign({ sospeso: $('dSosp').checked, messaggio: $('dMsg').value.trim(), wifiSsid: $('dSsid').value.trim(), wifiPassword: $('dWpwd').value },
+  Object.fromEntries(VOCI.map(([k]) => [k, $('d' + k[0].toUpperCase() + k.slice(1)).checked]))), 'Impostazioni salvate. Il telefono le riceve entro 15 minuti.'));
 $('dlg').addEventListener('click', e => {
   const b = e.target.closest('button[data-cmd]'); if (!b) return;
   const cmd = b.dataset.cmd;
