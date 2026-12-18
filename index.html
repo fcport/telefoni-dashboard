@@ -25,6 +25,12 @@ header.hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%
 header.hero .top{margin-top:26px}
 h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
 h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0 0 2px}
+button.piega{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:32px;border-radius:6px;font:inherit;color:inherit}
+button.piega:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+button.piega .fr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--brand);font-size:14px;transition:transform .15s}
+button.piega[aria-expanded=false] .fr{transform:rotate(-90deg)}
+.pann.chiuso{align-self:start}.pann.chiuso>:not(h2):not(:has(h2)),.pann.chiuso .note,.pann.chiuso .ctl{display:none!important}
+.pann.chiuso h2{margin:0}
 .sub,.note{color:var(--mute);font-size:13.5px;margin:0}
 header.hero .sub{color:rgb(255 255 255 / .72)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -201,7 +207,7 @@ html.ipo .tag.al,html.ipo .ev li.a{border:2px solid var(--red)}html.ipo .scroll:
 html.ipo .lbl,html.ipo .card h3{font-size:22px;color:#000}html.ipo .tg b{font-size:23px}html.ipo .st.off{border:2px solid var(--red)}
 html.ipo .gest{font-size:21px;min-height:52px}
 html.ipo .kpi b{color:#000}html.ipo .kpi.alarm b{color:var(--red)}
-html.ipo dialog{width:min(820px,100vw)}html.ipo .kpi b{font-size:40px}html.ipo td,html.ipo th{padding:12px 10px}html.ipo .tg{min-height:56px;gap:14px}html.ipo .wrap{max-width:1500px}html.ipo .bar b,html.ipo .bar span:last-child{white-space:nowrap}html.ipo details.pul{border:2px solid #000}html.ipo details.pul summary,html.ipo .pulG legend{font-size:23px;color:#000}html.ipo .pulG label.chk{font-size:22px}html.ipo .pulG label.chk input{width:28px;height:28px}html.ipo #pEsito.ok{color:#0b4f1e}html.ipo .pag,html.ipo .pag button,html.ipo .pag select{font-size:21px}html.ipo .pulG{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+html.ipo dialog{width:min(820px,100vw)}html.ipo .kpi b{font-size:40px}html.ipo td,html.ipo th{padding:12px 10px}html.ipo .tg{min-height:56px;gap:14px}html.ipo .wrap{max-width:1500px}html.ipo .bar b,html.ipo .bar span:last-child{white-space:nowrap}html.ipo details.pul{border:2px solid #000}html.ipo details.pul summary,html.ipo .pulG legend{font-size:23px;color:#000}html.ipo .pulG label.chk{font-size:22px}html.ipo .pulG label.chk input{width:28px;height:28px}html.ipo #pEsito.ok{color:#0b4f1e}html.ipo button.piega{min-height:48px;border:0;padding:0;background:none}html.ipo button.piega .fr{width:36px;height:36px;font-size:20px;background:#2b1059;color:#fff}html.ipo .pag,html.ipo .pag button,html.ipo .pag select{font-size:21px}html.ipo .pulG{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 html.ipo *,html.ipo *::before,html.ipo *::after{animation-duration:0s!important;transition:none!important}
 html.ipo .spin{animation:gira 1.2s linear infinite!important}
 html.ipo .ipoBtn{background:#ffde00!important;color:#000!important;border-color:#000!important}
@@ -705,6 +711,32 @@ $('dlg').addEventListener('click', e => {
   if (cmd === 'cancella_tutto' && $('dConf').value.trim() !== gest.nome) { $('dEsito').textContent = 'Per cancellare scrivi esattamente: ' + gest.nome; $('dConf').focus(); return; }
   invia({ comando: cmd }, 'Comando "' + NOMI_CMD[cmd] + '" in attesa: il telefono lo esegue al prossimo collegamento.');
 });
+/* ---------- pannelli richiudibili ---------- */
+{
+  const chiusi = new Set(JSON.parse(localStorage.getItem('pannelliChiusi') || '[]'));
+  document.querySelectorAll('section h2').forEach((h, i) => {
+    const pann = h.closest('.grid2 > div') || h.closest('.wrap');
+    const nome = h.textContent.trim();
+    pann.classList.add('pann');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'piega';
+    b.innerHTML = '<span class="fr" aria-hidden="true">▾</span><span></span>';
+    b.lastChild.textContent = nome;
+    h.textContent = ''; h.appendChild(b);
+    const metti = chiuso => {
+      pann.classList.toggle('chiuso', chiuso);
+      b.setAttribute('aria-expanded', String(!chiuso));
+      b.title = chiuso ? 'Apri il pannello' : 'Chiudi il pannello';
+    };
+    metti(chiusi.has(nome));
+    b.addEventListener('click', () => {
+      const ora = !pann.classList.contains('chiuso');
+      metti(ora);
+      if (ora) chiusi.add(nome); else chiusi.delete(nome);
+      localStorage.setItem('pannelliChiusi', JSON.stringify([...chiusi]));
+    });
+  });
+}
 /* ---------- pulizia registri ---------- */
 {
   const d = new Date(); d.setDate(d.getDate() - 7); $('pData').value = locale(d);
